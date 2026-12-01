@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 /root/.claude/skills/ghost-editor/:*)",
+      "Bash(bash /root/.claude/skills/ghost-editor/:*)",
+      "Bash(node /root/.claude/skills/ghost-editor/:*)"
+    ]
+  }
+}
