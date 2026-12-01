@@ -63,6 +63,14 @@ because you have to say the words out loud.
 | `/yt-chapters` | Chapters from a transcript, validated against YouTube's own rules so they render. |
 | `/yt-audit` | The whole channel, ending in ONE fix rather than twenty. |
 
+### Plus: `reels-montage` (Russian-language skill)
+
+Edits a finished vertical talking-head video into a Reels / Shorts cut with ffmpeg: removes pauses,
+retakes and off-camera remarks, levels the voice, recognises speech with Whisper (works for
+Karakalpak, Uzbek, Kazakh via the user's own text), tells the on-camera speaker from an off-camera
+interviewer by mouth movement, burns in 2-3-word subtitles (minimal, neon or classic), adds music,
+SFX, B-roll, yes/no answer badges and a cover. See [`skills/reels-montage/SKILL.md`](skills/reels-montage/SKILL.md).
+
 ## The six tools
 
 Every one of these runs on a clean Python 3 with no dependencies. They are the reason the skills are
