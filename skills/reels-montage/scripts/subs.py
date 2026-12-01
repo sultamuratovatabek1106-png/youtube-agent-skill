@@ -48,13 +48,13 @@ groups = []; sent = []
 def flush():
     global sent
     if not sent: return
-    n = len(sent); k = -(-n//a.max_words)
-    while True:
-        sizes = [n//k+(1 if i < n%k else 0) for i in range(k)]; idx = 0; chs = []
-        for z in sizes: chs.append(sent[idx:idx+z]); idx += z
-        if all(sum(wid(x[0],x[3])+20 for x in c) <= (1500 if neon else 1010 if minimal else 1150) for c in chs) or k >= n: break
-        k += 1
-    if len(chs) > 1 and len(chs[-1]) == 1 and len(chs[-2]) >= 2:
+    LIM = 1500 if neon else 1010 if minimal else 1150
+    chs = [[]]                       # greedy: fill a line while it fits and has < max-words
+    for x in sent:
+        c = chs[-1]
+        if c and (len(c) >= a.max_words or sum(wid(y[0],y[3])+20 for y in c)+wid(x[0],x[3]) > LIM): chs.append([x])
+        else: c.append(x)
+    if len(chs) > 1 and len(chs[-1]) == 1 and len(chs[-2]) >= 3:
         chs[-1] = [chs[-2][-1]]+chs[-1]; chs[-2] = chs[-2][:-1]
     groups.extend(chs); sent = []
 for w, s0, e0 in W:
