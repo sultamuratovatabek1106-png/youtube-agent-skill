@@ -28,7 +28,8 @@ ffmpeg -v error -y -i "$SRC" -framerate 30 -i $S/v2/matte/%05d.png \
  [7:a]volume=3,asplit=7[p0][p1][p2][p3][p4][p5][p6];
  [p0]adelay=5750:all=1[q0];[p1]adelay=24160:all=1[q1];[p2]adelay=25700:all=1[q2];[p3]adelay=26720:all=1[q3];[p4]adelay=27840:all=1[q4];[p5]adelay=30250:all=1[q5];[p6]adelay=34450:all=1[q6];
  [x0][x1][x2][x3][x4][x5][x6][x7][x8][x9][y0][y1][y2][y3][z0][z1][z2][z3][q0][q1][q2][q3][q4][q5][q6]amix=inputs=25:normalize=0:duration=longest[sfx];
- [0:a]aresample=44100,pan=stereo|c0=c0|c1=c0,acompressor=threshold=-18dB:ratio=3:attack=5:release=120,loudnorm=I=-15:TP=-1.5:LRA=9[voice];
- [voice][sfx]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.93[a]" \
+ [0:a]aresample=44100,pan=stereo|c0=c0|c1=c0,acompressor=threshold=-18dB:ratio=3:attack=5:release=120,volume=4dB,apad=whole_dur=36.1[voice];
+ [sfx]apad=whole_dur=36.1[sfxp];
+ [voice][sfxp]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.89,atrim=0:36.066[a]" \
  -map "[v]" -map "[a]" -c:v libx264 -preset slow -crf 18 -profile:v high -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -movflags +faststart -t 36.06 "$OUT"
 echo BUILT "$OUT"
