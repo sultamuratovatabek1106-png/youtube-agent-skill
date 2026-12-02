@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="kaa" data-resolution="portrait"
+  data-composition-variables='[{"id":"layer","type":"string","label":"Layer (back|front|all)","default":"all"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face{font-family:"Anton";src:url(assets/fonts/anton-latin-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Anton";src:url(assets/fonts/anton-latin-ext-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Mont";src:url(assets/fonts/montserrat-latin-800-normal.woff2) format("woff2");font-weight:800;unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
+@font-face{font-family:"Mont";src:url(assets/fonts/montserrat-latin-ext-800-normal.woff2) format("woff2");font-weight:800;unicode-range:U+0100-0130,U+0132-02FF,U+1E00-1EFF}
+@font-face{font-family:"Mont";src:url(assets/fonts/montserrat-latin-900-normal.woff2) format("woff2");font-weight:900;unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
+@font-face{font-family:"Mont";src:url(assets/fonts/montserrat-latin-ext-900-normal.woff2) format("woff2");font-weight:900;unicode-range:U+0100-0130,U+0132-02FF,U+1E00-1EFF}
+@font-face{font-family:"Mont";src:url(assets/fonts/montserrat-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+0131,U+2000-206F,U+2212}
+@font-face{font-family:"Mont";src:url(assets/fonts/montserrat-latin-ext-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0100-0130,U+0132-02FF,U+1E00-1EFF}
+@font-face{font-family:"Serif";src:url(assets/fonts/instrument-serif-latin-400-italic.woff2) format("woff2");font-style:italic;unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:"Serif";src:url(assets/fonts/instrument-serif-latin-ext-400-italic.woff2) format("woff2");font-style:italic;unicode-range:U+0100-0130,U+0132-02FF,U+1E00-1EFF}
+:root{--ink:#F7F0E6;--green:#2BD97C;--red:#FF4B55;--yellow:#FFD23F;--shadow:0 6px 30px rgba(0,0,0,.45)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
+#root{position:relative;width:1080px;height:1920px;font-family:"Mont",sans-serif;color:var(--ink)}
+.layer{position:absolute;inset:0}
+.abs{position:absolute}
+/* ---------- BACK: giant words behind the person ---------- */
+.giant{position:absolute;left:0;width:1080px;top:250px;text-align:center;font-family:"Anton";line-height:.9;
+  text-transform:uppercase;color:var(--ink);opacity:0;text-shadow:0 10px 40px rgba(0,0,0,.35)}
+.giant .ln{display:block;white-space:nowrap}
+.giant .strike{position:absolute;left:40px;right:40px;height:24px;background:var(--ink);border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.5);
+  top:calc(50% - 12px)}
+/* ---------- FRONT ---------- */
+#tracker{left:60px;right:60px;top:96px;height:70px}
+#tracker .lbl{position:absolute;left:0;top:0;font-weight:800;font-size:30px;letter-spacing:.06em;opacity:.95;text-shadow:var(--shadow)}
+#tracker .cnt{position:absolute;right:0;top:0;font-weight:800;font-size:30px;text-shadow:var(--shadow)}
+#tracker .bars{position:absolute;left:0;right:0;top:50px;display:flex;gap:10px}
+#tracker .bar{flex:1;height:14px;border-radius:7px;background:rgba(255,255,255,.28);overflow:hidden;position:relative}
+#tracker .bar i{position:absolute;inset:0;transform:scaleX(0);transform-origin:left;border-radius:7px}
+.stamp{left:56px;top:800px;display:flex;align-items:center;gap:20px;padding:22px 34px 22px 24px;border-radius:30px;
+  font-weight:900;font-size:66px;letter-spacing:.01em;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.45);opacity:0;white-space:nowrap}
+.stamp.ok{background:var(--green);color:#06210F}
+.stamp.no{background:var(--red)}
+.stamp .ic{width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center}
+.stamp .ic svg{width:50px;height:50px}
+.chip{left:56px;padding:16px 28px;border-radius:22px;background:rgba(14,11,9,.78);border:2px solid rgba(255,255,255,.16);
+  font-weight:800;font-size:44px;opacity:0;white-space:nowrap;box-shadow:var(--shadow)}
+.chip b{color:var(--yellow)}
+.hot{left:56px;top:960px;padding:14px 26px;border-radius:20px;background:var(--yellow);color:#1b1400;font-weight:900;font-size:42px;opacity:0;white-space:nowrap;box-shadow:var(--shadow)}
+#hookSerif{left:50px;top:735px;font-family:"Serif";font-style:italic;font-size:120px;color:var(--yellow);opacity:0;text-shadow:0 8px 40px rgba(0,0,0,.5)}
+#caps{left:70px;right:70px;top:1330px;height:260px}
+.cap{position:absolute;left:0;right:0;top:0;text-align:center;font-weight:800;font-size:62px;line-height:1.18;opacity:0}
+.cap .w{display:inline-block;margin:0 .13em;color:#fff;
+  text-shadow:0 0 2px #000,0 3px 0 rgba(0,0,0,.7),0 8px 26px rgba(0,0,0,.7)}
+#summary{left:50px;top:560px;width:600px;padding:30px 34px;border-radius:34px;background:rgba(12,10,8,.82);border:2px solid rgba(255,255,255,.14);opacity:0;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#summary .hd{font-family:"Anton";font-size:64px;letter-spacing:.02em;margin-bottom:14px}
+#summary .row{display:flex;align-items:center;gap:18px;font-weight:800;font-size:38px;padding:9px 0;opacity:0}
+#summary .row .d svg{width:30px;height:30px}
+#summary .row .d{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900}
+#summary .row.ok .d{background:var(--green);color:#06210F}
+#summary .row.no{color:rgba(255,255,255,.5);text-decoration:line-through;text-decoration-color:rgba(255,75,85,.9);text-decoration-thickness:4px}
+#summary .row.no .d{background:var(--red);color:#fff}
+#cta{left:60px;right:60px;top:1330px;display:flex;align-items:center;gap:22px;padding:24px 30px;border-radius:30px;background:#fff;color:#111;
+  font-weight:800;font-size:50px;line-height:1.15;opacity:0;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#cta .bub{width:84px;height:84px;border-radius:24px;background:var(--yellow);flex:none;display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="36.06" data-width="1080" data-height="1920">
+  <div id="back" class="layer"></div>
+  <div id="front" class="layer">
+    <div id="tracker" class="abs">
+      <div class="lbl">SAT · MATEMATIKA</div><div class="cnt" id="cnt">0/8</div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div id="hookSerif" class="abs">matematika</div>
+    <div id="fx"></div>
+    <div id="summary" class="abs"><div class="hd">KEREK / KEREK EMES</div><div id="rows"></div></div>
+    <div id="cta" class="abs">
+      <div class="bub"><svg viewBox="0 0 24 24" width="52" height="52"><path d="M4 4h16v12H8l-4 4z" fill="#111"/></svg></div>
+      <div>Kommentariyge óz pikirińizdi qaldırıńız</div>
+    </div>
+    <div id="caps" class="abs"></div>
+  </div>
+</div>
+<script>
+(function(){
+const V = (window.__hyperframes && window.__hyperframes.getVariables) ? window.__hyperframes.getVariables() : {};
+const LAYER = V.layer || "all";
+const back = document.getElementById("back"), front = document.getElementById("front");
+if (LAYER === "back") front.style.display = "none";
+if (LAYER === "front") back.style.display = "none";
+const tl = gsap.timeline({ paused: true });
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#14A85A" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CROSS = '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="#E5323C" stroke-width="3.6" stroke-linecap="round"/></svg>';
+
+// ---------------- data (seconds from Whisper word timings) ----------------
+const topics = [
+  {name:["Lineyniy","funkciya"], short:"Lineyniy funkciya", fs:250, t0:3.10, t1:6.98, v:4.76, ok:true,  verdict:"KEREK"},
+  {name:["Kvadratlıq","funkciya"], short:"Kvadratlıq funkciya", fs:230, t0:6.98, t1:9.34, v:8.56, ok:true, verdict:"KEREK"},
+  {name:["Logarifm"], short:"Logarifm", fs:250, t0:9.34, t1:12.28, v:10.34, ok:false, verdict:"SHART EMES"},
+  {name:["Kórsetkishli","teńleme"], short:"Kórsetkishli teńleme", fs:200, t0:12.28, t1:14.74, v:13.76, ok:true, verdict:"KEREK"},
+  {name:["Kombina-","torika"], short:"Kombinatorika", fs:250, t0:14.74, t1:17.58, v:16.00, ok:false, verdict:"SHART EMES"},
+  {name:["Proizvodnaya"], short:"Proizvodnaya", fs:172, t0:17.58, t1:19.44, v:18.46, ok:false, verdict:"KEREK EMES"},
+  {name:["Progressiya"], short:"Progressiya", fs:185, t0:19.44, t1:21.94, v:20.86, ok:false, verdict:"TÚSPEYDI"},
+  {name:["Úshmúyesh-","likler"], short:"Úshmúyeshlikler", fs:205, t0:21.94, t1:30.22, v:29.26, ok:true, verdict:"KEREK"},
+];
+const caps = [
+  [0.00,1.20,"SAT matematika ushın"],
+  [1.20,2.95,"qaysı temalar kerek, kerek emes?"],
+  [3.10,3.95,"Lineyniy funkciya?"],
+  [4.76,6.90,"Kerek, bul boyınsha kóp sorawlar túsedi."],
+  [6.98,8.05,"Kvadratlıq funkciya?"],
+  [8.56,9.10,"Kerek."],
+  [9.34,10.20,"Logarifm?"],
+  [10.34,12.15,"Shart emes, bul jerden soraw túspeydi."],
+  [12.28,13.50,"Kórsetkishli teńleme?"],
+  [13.76,14.50,"Kerek boladı."],
+  [14.74,15.30,"Kombinatorika?"],
+  [16.00,17.30,"Kombinatorika shart emes."],
+  [17.58,18.25,"Proizvodnaya?"],
+  [18.46,19.25,"Kerek emes."],
+  [19.44,20.25,"Progressiya?"],
+  [20.32,21.75,"Progressiya asylı túspeydi."],
+  [21.94,22.70,"Úshmúyeshlikler?"],
+  [22.70,25.40,"Úshmúyeshlikler boyınsha: teń tárepli,"],
+  [25.48,27.75,"tikmúyeshli, uqsas úshmúyeshlikler"],
+  [27.84,28.80,"kóp sorawlar túsedi."],
+  [28.84,30.10,"Bul tema kerek boladı."],
+  [30.22,32.00,"SAT boyınsha jáne qaysı temalar"],
+  [32.00,34.25,"kerek, ya bolmasa kerek emes?"],
+];
+const KEYW = /^(kerek|kerek,|kerek\.|emes|emes\.|emes,|emes\?|túspeydi\.|túsedi\.|shart|SAT|kóp)$/i;
+
+// ---------------- BACK: hook "SAT" + topic giants ----------------
+const hook = document.createElement("div");
+hook.className = "giant"; hook.style.fontSize = "560px"; hook.style.top = "200px"; hook.style.letterSpacing = "-.01em";
+hook.innerHTML = '<span class="ln">SAT</span>'; back.appendChild(hook);
+tl.fromTo(hook, {opacity:0, scale:1.25, y:-40}, {opacity:1, scale:1, y:0, duration:.55, ease:"expo.out"}, 0.0);
+tl.to(hook, {opacity:0, scale:.92, filter:"blur(12px)", duration:.25, ease:"power2.in"}, 2.85);
+
+topics.forEach((tp, i) => {
+  const g = document.createElement("div");
+  g.className = "giant"; g.style.fontSize = tp.fs + "px";
+  g.innerHTML = tp.name.map(s => '<span class="ln">'+s+'</span>').join("") + (tp.ok ? "" : '<div class="strike"></div>');
+  back.appendChild(g);
+  const lines = g.querySelectorAll(".ln");
+  tl.set(g, {opacity:1}, tp.t0);
+  tl.fromTo(lines, {yPercent:60, opacity:0, filter:"blur(14px)"}, {yPercent:0, opacity:1, filter:"blur(0px)", duration:.5, stagger:.08, ease:"expo.out"}, tp.t0);
+  // verdict colouring
+  tl.to(g, {color: tp.ok ? "#2BD97C" : "#FF4B55", duration:.2, ease:"none"}, tp.v);
+  tl.fromTo(g, {scale:1}, {scale:1.06, duration:.12, yoyo:true, repeat:1, ease:"power2.out"}, tp.v);
+  if (!tp.ok) { const st = g.querySelector(".strike"); gsap.set(st, {scaleX:0, scaleY:1, rotation:-4, transformOrigin:"0% 50%"}); tl.fromTo(st, {scaleX:0}, {scaleX:1, duration:.35, ease:"power3.out"}, tp.v + .05); }
+  const out = Math.min(tp.t1, 36.0) - .22;
+  tl.to(g, {opacity:0, y:-60, filter:"blur(10px)", duration:.22, ease:"power2.in"}, out);
+});
+
+// ---------------- FRONT ----------------
+// hook serif word
+tl.fromTo("#hookSerif", {opacity:0, x:-60, rotate:-6}, {opacity:1, x:0, rotate:-6, duration:.5, ease:"back.out(2)"}, 0.45);
+tl.to("#hookSerif", {opacity:0, x:40, duration:.2}, 2.85);
+
+// tracker
+const bars = document.getElementById("bars"), cnt = document.getElementById("cnt");
+tl.fromTo("#tracker", {opacity:0, y:-30}, {opacity:1, y:0, duration:.4, ease:"power3.out"}, 0.2);
+topics.forEach((tp, i) => {
+  const b = document.createElement("div"); b.className = "bar";
+  const f = document.createElement("i"); f.style.background = tp.ok ? "var(--green)" : "var(--red)";
+  b.appendChild(f); bars.appendChild(b);
+  tl.to(f, {scaleX:1, duration:.35, ease:"power3.out"}, tp.v);
+});
+// counter text driven by a proxy so it stays seekable
+topics.forEach((tp,i)=>{ tl.set(cnt, {textContent:(i+1)+"/8"}, tp.v); });
+tl.set(cnt, {textContent:"0/8"}, 0);
+
+// verdict stamps
+const fx = document.getElementById("fx");
+topics.forEach((tp, i) => {
+  const s = document.createElement("div");
+  s.className = "stamp abs " + (tp.ok ? "ok" : "no");
+  s.innerHTML = '<div class="ic">' + (tp.ok ? CHECK : CROSS) + '</div><div>' + tp.verdict + '</div>';
+  fx.appendChild(s);
+  tl.fromTo(s, {opacity:0, scale:1.8, rotate: tp.ok ? -14 : 14}, {opacity:1, scale:1, rotate: tp.ok ? -5 : 5, duration:.32, ease:"back.out(2.2)"}, tp.v);
+  const end = (i === topics.length - 1) ? 30.15 : topics[i+1].t0 - .05;
+  tl.to(s, {opacity:0, x:-80, duration:.2, ease:"power2.in"}, end - .2);
+});
+// chip for linear function: "kóp sorawlar túsedi"
+function chip(html, top, t0, t1, cls){
+  const c = document.createElement("div"); c.className = (cls||"chip") + " abs"; c.style.top = top + "px"; c.innerHTML = html; fx.appendChild(c);
+  tl.fromTo(c, {opacity:0, x:-50}, {opacity:1, x:0, duration:.3, ease:"power3.out"}, t0);
+  tl.to(c, {opacity:0, x:-50, duration:.2, ease:"power2.in"}, t1 - .2);
+  return c;
+}
+chip("Kóp sorawlar túsedi!", 960, 5.75, 6.95, "hot");
+// triangles: sub-types as they are spoken
+chip('<svg viewBox="0 0 24 24" width="40" height="40" style="vertical-align:-6px;margin-right:12px"><path d="M12 3L22 20H2z" fill="#FFD23F"/></svg>Teń tárepli', 700, 24.16, 29.10);
+chip('<svg viewBox="0 0 24 24" width="40" height="40" style="vertical-align:-6px;margin-right:12px"><path d="M3 3V21H21z" fill="#FFD23F"/></svg>Tikmúyeshli', 805, 25.70, 29.10);
+chip('<svg viewBox="0 0 24 24" width="40" height="40" style="vertical-align:-6px;margin-right:12px"><path d="M12 4L20 19H4z M12 9L16 16H8z" fill-rule="evenodd" fill="#FFD23F"/></svg>Uqsas', 910, 26.72, 29.10);
+chip("Kóp sorawlar túsedi!", 1030, 27.84, 29.10, "hot");
+
+// summary (30.22 – 34.40)
+const rows = document.getElementById("rows");
+const sorted = topics.filter(t=>t.ok).concat(topics.filter(t=>!t.ok));
+sorted.forEach((tp, i) => {
+  const r = document.createElement("div"); r.className = "row " + (tp.ok ? "ok" : "no");
+  r.innerHTML = '<div class="d">' + (tp.ok ? CHECK.replace('#14A85A','#06210F') : CROSS.replace('#E5323C','#fff')) + '</div><div>' + tp.short + '</div>';
+  rows.appendChild(r);
+  tl.fromTo(r, {opacity:0, x:-30}, {opacity:1, x:0, duration:.25, ease:"power3.out"}, 30.45 + i*.09);
+});
+tl.fromTo("#summary", {opacity:0, scale:.9, transformOrigin:"0% 50%"}, {opacity:1, scale:1, duration:.35, ease:"back.out(1.6)"}, 30.25);
+tl.to("#summary", {opacity:0, x:-60, duration:.25, ease:"power2.in"}, 34.2);
+tl.fromTo("#cta", {opacity:0, y:60}, {opacity:1, y:0, duration:.4, ease:"back.out(1.8)"}, 34.45);
+tl.to("#tracker", {opacity:0, duration:.3}, 34.2);
+
+// ---------------- captions, karaoke-style ----------------
+const capsEl = document.getElementById("caps");
+caps.forEach(([a, b, text]) => {
+  const c = document.createElement("div"); c.className = "cap";
+  const words = text.split(" ");
+  c.innerHTML = words.map(w => '<span class="w">' + w + '</span>').join(" ");
+  capsEl.appendChild(c);
+  const ws = c.querySelectorAll(".w");
+  tl.fromTo(c, {opacity:0, y:24}, {opacity:1, y:0, duration:.16, ease:"power2.out"}, a);
+  // per-word timing proportional to word length inside the phrase window
+  const total = words.reduce((s,w)=>s + w.length + 2, 0);
+  let acc = 0;
+  ws.forEach((el, k) => {
+    const t = a + (b - a) * (acc / total);
+    acc += words[k].length + 2;
+    const key = KEYW.test(words[k].replace(/[!]/g,""));
+    tl.fromTo(el, {scale:1, color:"#ffffff"}, {scale:1.12, color: key ? "#FFD23F" : "#FFE98A", duration:.08, ease:"power2.out"}, t);
+    tl.to(el, {scale:1, color: key ? "#FFD23F" : "#ffffff", duration:.18, ease:"power2.out"}, t + .1);
+  });
+  tl.to(c, {opacity:0, duration:.1}, b);
+});
+
+tl.set({}, {}, 36.06);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+})();
+</script>
+</body>
+</html>
