@@ -65,6 +65,8 @@ finished Reel on a download page. Reply in Russian, short and concrete.
 7. **Render** (~0.33 s per frame, run in background): `scripts/build.sh story.py in.mov out.mp4 <dark|light>`.
    "Broken pipe" from the decoder at the end is harmless. Check a few frames and loudness
    (`ffmpeg -i out.mp4 -af ebur128 -f null -` -> about -14 LUFS).
+   **Change only the sound** (e.g. "без музыки"): set `MUSIC = False`, then `scripts/resound.sh story.py in.mov
+   built.mp4 new.mp4` - the picture is copied, only the audio is rebuilt (seconds). Works on the compressed copy too.
    **Change only the ending?** Do not render again from zero (~15 min): `scripts/retail.sh story.py in.mov
    built.mp4 T0 new.mp4 <dark|light>` renders from T0 onwards, splices it on, and rebuilds the sound (~3-4 min).
 8. **Deliver:** `scripts/compress.sh out.mp4 dl/<name>.mp4` (fits the 32 MiB artifact limit), poster
@@ -81,6 +83,6 @@ finished Reel on a download page. Reply in Russian, short and concrete.
   Storyboard module from `$STORY`, grade from `$GRADE`, model from `$REELS_MODELS` (default `~/.cache/reels-sat-montage`).
 - `scripts/music.py` - original synth bed (F minor, 80 BPM) + SFX keyed to the storyboard.
 - `scripts/card.py` - profile pill (`CARD_NAME`, `CARD_HANDLE`, `CARD_AVATAR`).
-- `scripts/build.sh`, `retail.sh` (re-render the tail only), `still.sh`, `compress.sh`, `setup.sh`, `asr.py`.
+- `scripts/build.sh`, `retail.sh` (re-render the tail only), `resound.sh` (sound only), `still.sh`, `compress.sh`, `setup.sh`, `asr.py`.
 - `grades/dark.txt`, `grades/light.txt` - ffmpeg colour grades.
 - `download/index.html` - download page template.
