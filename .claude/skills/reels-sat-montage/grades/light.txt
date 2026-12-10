@@ -1,0 +1,1 @@
+eq=contrast=1.06:brightness=-0.01:saturation=0.96:gamma=0.97,colorbalance=rs=0.02:bs=-0.02:rm=0.015:bm=-0.015,vignette=angle=PI/5

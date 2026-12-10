@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: короткая служебная страница — забрать готовый ролик.
+IDEA: экран монтажёра в конце смены — превью ролика и одна кнопка «Скачать».
+PICTURE: сам вертикальный ролик в рамке телефона, крупно.
+COLOUR and TYPE: тёмный фон как у ролика, кремовый текст, зелёная кнопка; Anton + Montserrat, как в графике видео.
+LAYOUT: на телефоне: заголовок, ролик, кнопка; на широком экране: ролик слева, текст и кнопка справа.
+*/
+:root{color-scheme:dark;--bg:#0f0f0e;--ink:#f3efe6;--mut:#a9a49a;--grn:#39e87c;--red:#ef3b5c;--yel:#f6cf3f;--card:#1a1a18}
+:root[data-theme=light]{color-scheme:light;--bg:#f3efe6;--ink:#141412;--mut:#5d5950;--card:#e7e2d7}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,56px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.phone{position:relative;aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:#000;box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 6px var(--card)}
+video{width:100%;height:100%;display:block;object-fit:cover;background:#000}
+.play{position:absolute;inset:0;margin:auto;width:84px;height:84px;min-height:0;padding:0;border-radius:50%;background:rgba(15,15,14,.72);color:#f3efe6;box-shadow:0 0 0 3px rgba(243,239,230,.85);max-width:none}
+.play svg{width:38px;height:38px;margin-left:5px}
+.play[hidden]{display:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;color:#f3efe6;font-weight:700;font-size:15px;text-align:center;padding:24px}
+.bar{width:70%;height:8px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--grn);border-radius:5px;transition:width .2s}
+h1{font:400 clamp(40px,7vw,64px)/1.02 Anton,Impact,sans-serif;margin:0 0 10px;text-wrap:balance;letter-spacing:.5px}
+.meta{color:var(--mut);font-weight:700;margin:0 0 26px}
+button{font:800 19px/1 Montserrat,system-ui,sans-serif;color:#0e1a12;background:var(--grn);border:0;border-radius:18px;min-height:64px;padding:0 30px;width:100%;max-width:420px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 10px 24px -10px rgba(57,232,124,.6)}
+button:disabled{opacity:.5;cursor:default;box-shadow:none}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+button svg{width:24px;height:24px;flex:none}
+.msg{min-height:1.6em;margin:16px 0 0;font-weight:700;max-width:420px}
+.msg.ok{color:var(--grn)}.msg.err{color:var(--red)}
+.how{margin:28px 0 0;padding:18px 20px;border-radius:16px;background:var(--card);max-width:420px;font-size:15px}
+.how b{display:block;margin-bottom:6px}
+.how ol{margin:0;padding-inline-start:20px}
+@media(max-width:700px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{max-width:340px;width:100%;margin:0 auto}.side{order:-1}.cta{order:1}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="phone">
+    <video id="v" controls playsinline preload="none" poster="poster.jpg"></video>
+    <button class="play" id="play" aria-label="Воспроизвести видео" hidden><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button>
+    <div class="load" id="load"><span id="lt">Загружаю видео…</span><div class="bar"><i id="lb"></i></div></div>
+  </div>
+  <div>
+    <div class="side">
+      <h1>Видео готово</h1>
+      <p class="meta">Видеофайл MP4 · 1080×1920 · __META__</p>
+    </div>
+    <div class="cta">
+      <button id="dl" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+        <span id="dlt">Скачать видео</span>
+      </button>
+      <p class="msg" id="msg" role="status"></p>
+      <div class="how">
+        <b>Как сохранить</b>
+        <ol>
+          <li>Нажмите «Скачать видео» и подтвердите.</li>
+          <li>На iPhone откроется меню «Поделиться»: выберите «Сохранить видео», и ролик появится в Фото.</li>
+          <li>На компьютере файл попадёт в папку «Загрузки».</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+{
+  const FILE = '__FILE__', SIZE = __SIZE__;
+  const play = document.getElementById('play'), v = document.getElementById('v'), load = document.getElementById('load'), lt = document.getElementById('lt'), lb = document.getElementById('lb');
+  const btn = document.getElementById('dl'), btnText = document.getElementById('dlt'), msg = document.getElementById('msg');
+  let blob = null, downloads, dlReady = false;
+  const say = (t, cls) => { msg.textContent = t; msg.className = 'msg' + (cls ? ' ' + cls : ''); };
+  const mb = n => (n / 1048576).toFixed(1).replace('.', ',');
+  const refresh = () => { btn.disabled = !(blob && dlReady); };
+
+  async function fetchVideo() {
+    try {
+      const r = await fetch(FILE);
+      if (!r.ok || !r.body) throw new Error('http ' + r.status);
+      const total = Number(r.headers.get('Content-Length')) || SIZE;
+      const reader = r.body.getReader(); const parts = []; let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value); got += value.length;
+        lb.style.width = Math.min(100, got / total * 100) + '%';
+        lt.textContent = 'Загружаю видео… ' + mb(got) + ' из ' + mb(total) + ' МБ';
+      }
+      blob = new Blob(parts, { type: 'video/mp4' });
+      v.src = URL.createObjectURL(blob);
+      load.remove(); play.hidden = false; refresh();
+    } catch (e) {
+      lt.textContent = 'Не удалось загрузить видео. Обновите страницу.';
+    }
+  }
+
+  btn.addEventListener('click', async () => {
+    if (!blob || !downloads) return;
+    btn.disabled = true; btnText.textContent = 'Открываю сохранение…'; say('');
+    try {
+      await downloads.save({ filename: FILE, data: blob });
+      say('Готово: видео сохранено.', 'ok');
+    } catch (e) {
+      const c = e && e.code;
+      if (c === 'declined') say('Сохранение отменено. Нажмите ещё раз, когда будете готовы.');
+      else if (c === 'rate_limited') say('Окно сохранения уже открыто. Подождите пару секунд и попробуйте снова.');
+      else if (c === 'host_unavailable') { say('Это приложение не умеет сохранять файлы. Откройте страницу в браузере (claude.ai) или на компьютере.', 'err'); dlReady = false; }
+      else if (c === 'too_large') say('Файл слишком большой для этого приложения. Откройте страницу в браузере.', 'err');
+      else { say('Скачивание здесь недоступно. Откройте страницу в браузере на claude.ai.', 'err'); dlReady = false; }
+    } finally {
+      btnText.textContent = 'Скачать видео'; refresh();
+    }
+  });
+
+  play.addEventListener('click', () => { play.hidden = true; v.play().catch(() => {}); });
+  v.addEventListener('play', () => { play.hidden = true; });
+  fetchVideo();
+  (async () => {
+    try { downloads = window.claude && await window.claude.use('downloads'); } catch (e) { downloads = null; }
+    if (downloads) { dlReady = true; refresh(); }
+    else say('Скачивание недоступно в этом окне. Откройте страницу в браузере на claude.ai.', 'err');
+  })();
+}
+</script>
+</body>
+</html>
