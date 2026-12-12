@@ -63,6 +63,12 @@ because you have to say the words out loud.
 | `/yt-chapters` | Chapters from a transcript, validated against YouTube's own rules so they render. |
 | `/yt-audit` | The whole channel, ending in ONE fix rather than twenty. |
 
+**Plus: `/reklama-dinamik`** - re-animates a finished vertical ad (talking head + product B-roll + end card):
+hook snap and shake, punch-ins on speech pauses, Ken Burns on B-roll, zoom-blur cuts, an emphasis "ding",
+ducked music, SFX and a rebuilt animated end card. Unlike the eleven it renders media, so it needs
+`ffmpeg` and `numpy scipy opencv-python-headless pillow`. Reference plan:
+[`examples/mehrjon.plan.json`](skills/reklama-dinamik/examples/mehrjon.plan.json).
+
 ## The six tools
 
 Every one of these runs on a clean Python 3 with no dependencies. They are the reason the skills are
