@@ -26,5 +26,7 @@
              "_note": "client rejected yellow: minimal monochrome card. style 'bold' = the old yellow plate"},
  "music": {"file": "mixkit-tech-house-vibes-130.mp3", "offset": 15.77, "volume": 0.30,
            "_src": "https://assets.mixkit.co/music/130/130.mp3 (Mixkit free license)"},
+ "recolor": {"from": "#FFCA00", "words": "#FFFFFF", "box": "#FFFFFF", "box_text": "#000000", "band": [0.55, 0.80],
+             "_note": "burned-in yellow highlight words and phone plate -> monochrome (client: no yellow anywhere)"},
  "grade": {"contrast": 1.04, "saturation": 1.10, "gamma": 1.01}
 }

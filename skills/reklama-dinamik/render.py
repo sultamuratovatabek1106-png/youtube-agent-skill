@@ -305,6 +305,10 @@ FS = W * H * 3
 bg_t = EC.get("bg_time") if EC else None
 bg_i = round((bg_t if bg_t is not None else CUT_END / 2) * FPS)
 bg_src = last = last_out = None
+RC = None
+if P.get("recolor"):
+    from recolor import Recolor
+    RC = Recolor(P["recolor"], W, H)
 # The source's last frame before its own end card is often already dissolving into it:
 # with the lux card (which dissolves from our last frame) skip it and hold one more card frame.
 TAIL = 1 if (CARD_FR and STYLE == "lux") else 0
@@ -313,6 +317,8 @@ for i in range(SRC_END - TAIL):
     if len(buf) < FS:
         break
     fr = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
+    if RC is not None:
+        fr = RC(fr)
     last = fr
     if i == bg_i:
         bg_src = fr.copy()
