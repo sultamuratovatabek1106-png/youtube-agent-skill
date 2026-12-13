@@ -162,38 +162,42 @@ FONT = args.font or next((p for p in [os.path.join(args.out, "Montserrat.ttf")] 
 SC = W / 1080
 
 
-def font(sz):
+def font(sz, wght=900):
     f = ImageFont.truetype(FONT, int(sz * SC))
     try:
-        f.set_variation_by_axes([800])
+        f.set_variation_by_axes([wght])
     except Exception:
         pass
     return f
 
 
-def fit(txt, sz, maxw):
+def fit(txt, sz, maxw, wght=900):
     while sz > 20:
-        f = font(sz); l, t, r, b = f.getbbox(txt)
+        f = font(sz, wght); l, t, r, b = f.getbbox(txt)
         if r - l <= maxw: return f
         sz -= 2
-    return font(sz)
+    return font(sz, wght)
 
 
 def text_sprite(txt, sz, fill=(255, 255, 255)):
-    f = fit(txt, sz, W * 0.9)
-    l, t, r, b = f.getbbox(txt)
+    """Black-weight caps with a solid black outline + soft shadow - matches burned-in captions."""
+    f = fit(txt, sz, W * 0.88)
+    sw = max(3, round(f.size * 0.075))              # outline width
+    l, t, r, b = f.getbbox(txt, stroke_width=sw)
     pad = 30
     w, h = r - l + pad * 2, b - t + pad * 2
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    ImageDraw.Draw(sh).text((pad - l + 3, pad - t + 5), txt, font=f, fill=(0, 0, 0, 200))
-    im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(6)))
-    ImageDraw.Draw(im).text((pad - l, pad - t), txt, font=f, fill=fill + (255,))
+    ImageDraw.Draw(sh).text((pad - l + 3, pad - t + 6), txt, font=f, fill=(0, 0, 0, 170),
+                            stroke_width=sw, stroke_fill=(0, 0, 0, 170))
+    im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(7)))
+    ImageDraw.Draw(im).text((pad - l, pad - t), txt, font=f, fill=fill + (255,),
+                            stroke_width=sw, stroke_fill=(0, 0, 0, 255))
     return im
 
 
 def plate_sprite(txt, sz):
-    f = fit(txt, sz, W * 0.8)
+    f = fit(txt, sz, W * 0.8, wght=800)
     l, t, r, b = f.getbbox(txt)
     px, py, pad = 34, 22, 30
     pw, ph = r - l + px * 2, b - t + py * 2
@@ -212,8 +216,11 @@ def paste_rgba(dst, spr, cx, cy, scale=1.0, alpha=1.0):
     if alpha <= 0 or scale <= 0.01:
         return
     a = np.asarray(spr).astype(np.float32)[..., [2, 1, 0, 3]]   # PIL RGBA -> BGRA
+    a[..., :3] *= a[..., 3:4] / 255.0                           # premultiply: no dark halos
     if abs(scale - 1) > 1e-3:
-        a = cv2.resize(a, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
+        # INTER_CUBIC overshoots past 0..255 and the uint8 cast wrapped it into
+        # green/red fringes around every glyph - resize linearly and clip.
+        a = np.clip(cv2.resize(a, None, fx=scale, fy=scale, interpolation=cv2.INTER_LINEAR), 0, 255)
     h, w = a.shape[:2]
     x0, y0 = int(round(cx - w / 2)), int(round(cy - h / 2))
     xa, ya, xb, yb = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
@@ -222,7 +229,8 @@ def paste_rgba(dst, spr, cx, cy, scale=1.0, alpha=1.0):
     s = a[ya - y0:yb - y0, xa - x0:xb - x0]
     al = np.clip(s[..., 3:4] / 255.0 * alpha, 0, 1)
     roi = dst[ya:yb, xa:xb].astype(np.float32)
-    dst[ya:yb, xa:xb] = (roi * (1 - al) + s[..., :3] * al).astype(np.uint8)
+    out = roi * (1 - al) + s[..., :3] * alpha               # colour is premultiplied
+    dst[ya:yb, xa:xb] = np.clip(out, 0, 255).astype(np.uint8)
 
 
 def build_card(bg_frame):
