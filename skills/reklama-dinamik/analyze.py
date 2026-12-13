@@ -111,6 +111,7 @@ def main():
         "music": {"file": None, "offset": 0.0, "volume": 0.30},
         "recolor": {"from": "#FFCA00", "words": "#FFFFFF", "box": "#FFFFFF", "box_text": "#000000",
                     "band": [0.55, 0.80]},
+        "karaoke": {"dim": 0.38, "band": [0.55, 0.80]},
         "grade": {"contrast": 1.04, "saturation": 1.10, "gamma": 1.01},
     }
     if a.music:

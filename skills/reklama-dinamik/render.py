@@ -309,6 +309,20 @@ RC = None
 if P.get("recolor"):
     from recolor import Recolor
     RC = Recolor(P["recolor"], W, H)
+KA = None
+if P.get("karaoke"):                     # pre-pass: find phrases and words, time them on the voice
+    from karaoke import Karaoke
+    KA = Karaoke(P["karaoke"], W, H, FPS, P["source"])
+    pre = subprocess.Popen(["ffmpeg", "-v", "error", "-i", P["source"], "-f", "rawvideo", "-pix_fmt", "bgr24",
+                            "-vf", f"fps={FPS},scale={W}:{H}", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    for _ in range(SRC_END):
+        bb = pre.stdout.read(FS)
+        if len(bb) < FS:
+            break
+        f0 = np.frombuffer(bb, np.uint8).reshape(H, W, 3)
+        KA.observe(RC(f0) if RC is not None else f0)
+    pre.stdout.close(); pre.terminate(); pre.wait()
+    KA.finalize()
 # The source's last frame before its own end card is often already dissolving into it:
 # with the lux card (which dissolves from our last frame) skip it and hold one more card frame.
 TAIL = 1 if (CARD_FR and STYLE == "lux") else 0
@@ -319,6 +333,8 @@ for i in range(SRC_END - TAIL):
     fr = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
     if RC is not None:
         fr = RC(fr)
+    if KA is not None:
+        fr = KA(fr, i)
     last = fr
     if i == bg_i:
         bg_src = fr.copy()

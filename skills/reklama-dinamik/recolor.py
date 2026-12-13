@@ -26,6 +26,8 @@ class Recolor:
         self.i = i
         self.ratio = self.src / max(1.0, self.src[i])
         self.ker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))
+        c = self.src - self.src.mean()                     # chroma direction of the old colour
+        self.dirn = (c / (np.linalg.norm(c) + 1e-6)).astype(np.float32)
 
     def __call__(self, frame):
         y0, y1 = self.y0, self.y1
@@ -53,7 +55,11 @@ class Recolor:
                 dark = sub.max(axis=2, keepdims=True) < 70
                 pick = on_line[ya:yb, xa:xb, None] | dark
                 new = kk * self.box + (1 - kk) * self.box_text
-                out[ya:yb, xa:xb] = np.where(pick, new, sub)
+                o = np.where(pick, new, sub)
+                lean = (o @ self.dirn) - o.mean(axis=2) * self.dirn.sum()      # leftover tint at glyph edges
+                wgt = np.clip(lean / 20.0, 0, 1)[..., None]
+                gry = o.mean(axis=2, keepdims=True)
+                out[ya:yb, xa:xb] = o * (1 - wgt) + gry * wgt
                 plate[ya:yb, xa:xb] = True
                 # anti-aliased rim against the background: desaturate it
                 ring = (slice(max(0, y - 3), y + h + 3), slice(max(0, x - 3), x + w + 3))
@@ -62,6 +68,15 @@ class Recolor:
                 out[ring] = np.where(rim, 0.15 * r + 0.85 * g, r)
         w_ = m & ~plate
         out[w_] = f[w_] + k[w_][:, None] * (self.words - self.src)
+        # video compression smears chroma: the glyph edges keep a faint tint of the old colour.
+        # Pull pixels near the recoloured words that still lean toward it back to neutral.
+        if w_.any():
+            rim = (cv2.dilate(w_.astype(np.uint8), self.ker) > 0) & ~w_ & ~plate
+            o = out[rim]
+            lean = (o @ self.dirn) - o.mean(axis=1) * self.dirn.sum()
+            g = o.mean(axis=1, keepdims=True)
+            wgt = np.clip(lean / 25.0, 0, 1)[:, None]
+            out[rim] = o * (1 - wgt) + g * wgt
         frame = frame.copy()
         frame[y0:y1] = np.clip(out, 0, 255).astype(np.uint8)
         return frame
