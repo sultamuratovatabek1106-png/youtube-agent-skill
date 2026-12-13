@@ -20,9 +20,10 @@
    "beats": [{"t": 19.433, "zoom": 1.0, "drift": 0.05}, {"t": 21.7, "zoom": 1.15}, {"t": 23.57, "zoom": 1.04, "drift": 0.01},
              {"t": 24.37, "zoom": 1.2, "drift": 0.06, "_why": "CTA: phone number on screen"}]}
  ],
- "endcard": {"duration": 2.5, "bg_time": 14.2,
+ "endcard": {"style": "lux", "duration": 3.5, "bg_time": 14.2, "brand": "MEHRJON",
              "title": "BAYLANÍS USHÍN", "phone": "+998 99 131-70-64",
-             "lines": ["ZAVOD BAHASÍNDA", "JETKERIP BERIW  •  BÓLIP TÓLEW"], "accent": "#FFCA00"},
+             "lines": ["ZAVOD BAHASÍNDA", "JETKERIP BERIW  ·  BÓLIP TÓLEW"], "accent": "#CFCFCF",
+             "_note": "client rejected yellow: minimal monochrome card. style 'bold' = the old yellow plate"},
  "music": {"file": "mixkit-tech-house-vibes-130.mp3", "offset": 15.77, "volume": 0.30,
            "_src": "https://assets.mixkit.co/music/130/130.mp3 (Mixkit free license)"},
  "grade": {"contrast": 1.04, "saturation": 1.10, "gamma": 1.01}

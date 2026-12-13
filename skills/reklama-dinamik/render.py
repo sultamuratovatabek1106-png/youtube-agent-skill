@@ -6,7 +6,8 @@ hook snap + shake, emphasis shake, and a rebuilt animated end card.
 Writes OUT_DIR/video_noaudio.mp4 and OUT_DIR/events.json (SFX timings for mix.py).
 Usage: python3 render.py plan.json OUT_DIR [--font Montserrat.ttf]
 """
-import argparse, json, math, os, subprocess
+import argparse, json, math, os, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import cv2
 import numpy as np
@@ -15,6 +16,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ap = argparse.ArgumentParser()
 ap.add_argument("plan"); ap.add_argument("out")
 ap.add_argument("--font", default=None, help="bold TTF; default: Montserrat in OUT_DIR, else DejaVu Sans Bold")
+ap.add_argument("--serif", default=None, help="serif TTF for the lux end card; default: CormorantGaramond in OUT_DIR")
 args = ap.parse_args()
 P = json.load(open(args.plan))
 os.makedirs(args.out, exist_ok=True)
@@ -26,6 +28,7 @@ EC = P.get("endcard") or {}
 CARD_DUR = EC.get("duration", 2.5) if EC else 0.0
 SRC_END = round(CUT_END * FPS)
 CARD_FR = round(CARD_DUR * FPS)
+STYLE = EC.get("style", "bold") if EC else None      # "bold" (yellow plate) or "lux" (minimal)
 
 # ---------- style constants ----------
 DRIFT = {"base": 0.04, "punch": 0.03, "emph": 0.05}   # slow push inside a beat
@@ -83,7 +86,10 @@ for n, s in enumerate(shots):
 if hook:
     SHAKES.append((0.0,) + SHAKE_HOOK)
     EVENTS += [("impact", 0.0, 0.55), ("whoosh_big", 0.0, 0.30)]
-if CARD_FR:
+if CARD_FR and STYLE == "lux":
+    from endcard_lux import EVENTS as LUX_EVENTS
+    EVENTS += [(n, CUT_END + dt, v) for n, dt, v in LUX_EVENTS]
+elif CARD_FR:
     CUTS.append(CUT_END)
     SHAKES.append((CUT_END,) + SHAKE_CARD)
     EVENTS += [("whoosh_big", CUT_END - 0.42, 0.42), ("pop", CUT_END + 0.05, 0.32),
@@ -298,8 +304,11 @@ enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_f
 FS = W * H * 3
 bg_t = EC.get("bg_time") if EC else None
 bg_i = round((bg_t if bg_t is not None else CUT_END / 2) * FPS)
-bg_src = last = None
-for i in range(SRC_END):
+bg_src = last = last_out = None
+# The source's last frame before its own end card is often already dissolving into it:
+# with the lux card (which dissolves from our last frame) skip it and hold one more card frame.
+TAIL = 1 if (CARD_FR and STYLE == "lux") else 0
+for i in range(SRC_END - TAIL):
     buf = dec.stdout.read(FS)
     if len(buf) < FS:
         break
@@ -311,10 +320,18 @@ for i in range(SRC_END):
     z, dx, dy, rot = base_params(t)
     m, blur = transition_mult(t)
     sx, sy, sr = shake(t)
-    enc.stdin.write(warp(fr, z * m, dx + sx, dy + sy, rot + sr, blur).tobytes())
+    last_out = warp(fr, z * m, dx + sx, dy + sy, rot + sr, blur)
+    enc.stdin.write(last_out.tobytes())
 dec.stdout.close(); dec.terminate(); dec.wait()
 
-if CARD_FR:
+if CARD_FR and STYLE == "lux":
+    from endcard_lux import LuxCard
+    serif = args.serif or os.path.join(args.out, "CormorantGaramond.ttf")
+    lux = LuxCard(W, H, FPS, CARD_DUR, EC, serif, FONT, P.get("caption_top", 0.60))
+    lux.build(bg_src if bg_src is not None else last)
+    for k in range(CARD_FR + TAIL):
+        enc.stdin.write(lux.frame(k, last_out).tobytes())
+elif CARD_FR:
     A = build_card(bg_src if bg_src is not None else last)
     for k in range(CARD_FR):
         enc.stdin.write(card_frame(k, A).tobytes())

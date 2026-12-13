@@ -84,6 +84,29 @@ def sparkle(dur=0.7):
     return x + air
 
 
+def boom_soft(dur=1.8):
+    """Deep, clickless low hit with a soft swell - for premium reveals."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    f = 44 + 30 * np.exp(-t / 0.12)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.55) * np.minimum(1, t / 0.018)
+    air = sosfilt(butter(2, 900, "low", fs=SR, output="sos"), rng.standard_normal(n))
+    air *= np.exp(-t / 0.45) * np.minimum(1, t / 0.05) * 0.18
+    return body + air
+
+
+def chime(dur=2.4, f=1046.5):
+    """Soft bell: slow attack, long glassy decay."""
+    n = int(dur * SR); t = np.arange(n) / SR
+    att = np.minimum(1, t / 0.008)
+    x = (np.sin(2 * np.pi * f * t) * np.exp(-t / 0.9)
+         + 0.35 * np.sin(2 * np.pi * f * 2.0 * t) * np.exp(-t / 0.5)
+         + 0.18 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t / 0.3)
+         + 0.5 * np.sin(2 * np.pi * f * 1.5 * t + 0.4) * np.exp(-t / 0.7) * (t > 0.12))
+    return x * att
+
+
+save("boom_soft.wav", boom_soft())
+save("chime.wav", chime())
 save("whoosh.wav", whoosh())
 save("whoosh_soft.wav", whoosh(dur=0.32, peak=0.22, f0=500, f1=2600, f2=900))
 save("whoosh_big.wav", whoosh(dur=0.6, peak=0.42, f0=250, f1=5000, f2=500))

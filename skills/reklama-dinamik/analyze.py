@@ -105,9 +105,9 @@ def main():
         "anchor_y": 0.60, "caption_top": 0.60,
         "cut_end": cut_end,
         "shots": shots,
-        "endcard": {"duration": 2.5, "bg_time": None, "title": "BAYLANIS USHIN",
-                    "phone": "+998 00 000-00-00", "lines": ["ZAVOD BAHASINDA", "JETKERIP BERIW  •  BOLIP TOLEW"],
-                    "accent": "#FFCA00"},
+        "endcard": {"style": "lux", "duration": 3.5, "bg_time": None, "brand": "BRAND",
+                    "title": "BAYLANIS USHIN", "phone": "+998 00 000-00-00",
+                    "lines": ["ZAVOD BAHASINDA", "JETKERIP BERIW  ·  BOLIP TOLEW"], "accent": "#CFCFCF"},
         "music": {"file": None, "offset": 0.0, "volume": 0.30},
         "grade": {"contrast": 1.04, "saturation": 1.10, "gamma": 1.01},
     }
