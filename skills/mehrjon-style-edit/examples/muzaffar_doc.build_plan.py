@@ -6,23 +6,25 @@ talk=[("S1","IMG_8627.mov",1.45,0.0,[1.10,1.16],0.30),("S2","IMG_8637.mov",4.70,
  ("S3","IMG_8631.mov",7.95,5.733,[1.05,1.12],0.28),("S4","IMG_8627.mov",12.10,9.733,[1.25,1.30],0.28),
  ("S5","IMG_8640.mov",16.38,13.333,[1.0,1.05],0.30),("S6","IMG_8627.mov",29.95,18.867,[1.12,1.20],0.28),
  ("S7a","IMG_8637.mov",28.15,24.067,[1.12,1.16],0.28),("S7b","IMG_8637.mov",30.22,25.533,[1.28,1.32],0.26),
- ("S8","IMG_8627.mov",38.40,27.0,[1.18,1.24],0.27),("S9","IMG_8641.mov",0.45,30.0,[1.0,1.05],0.30),
- ("S10a","IMG_8636.mov",2.20,31.267,[1.05,1.12],0.28),("S10b","IMG_8639.mov",16.80,36.367,[1.10,1.15],0.27)]
-END=40.5
+ ("S8","IMG_8627.mov",38.40,27.0,[1.18,1.24],0.27),("S9","IMG_8627.mov",41.95,30.0,[1.42,1.48],0.24),
+ ("S10a","IMG_8636.mov",2.20,31.30,[1.05,1.12],0.28),("S10b","IMG_8639.mov",16.80,36.40,[1.10,1.15],0.27)]
+END=40.533
 bounds=[x[3] for x in talk]+[END]
 BW={"S7a","S7b"}
 # b-roll inserts: (t0,t1,src,in,opts)
 ins=[(1.50,2.867,BIG,112.0,dict(zoom=[1.06,1.14],pan=[-30,30],trans="glitch")),
-     (7.12,8.40,OSC,0.3,dict(zoom=[1.0,1.08],trans="flash")),
-     (8.40,9.733,BIG,77.0,dict(zoom=[1.08,1.16],pan=[40,-40],trans="kick")),
+     (7.12,7.95,OSC,0.3,dict(zoom=[1.0,1.06],trans="flash")),
+     (7.95,8.75,BIG,41.0,dict(zoom=[1.10,1.18],trans="kick")),
+     (8.75,9.733,BIG,77.0,dict(zoom=[1.08,1.16],pan=[40,-40],trans="kick")),
      (10.86,13.333,BIG,369.0,dict(zoom=[1.02,1.12],trans="flash")),
      (13.333,15.60,BIG,67.0,dict(zoom=[1.06,1.13],trans="kick")),
      (20.30,22.62,BIG,140.0,dict(zoom=[1.05,1.14],pan=[-30,30],trans="kick")),
+     (22.62,24.067,BIG,120.0,dict(zoom=[1.06,1.14],trans="kick")),
      (25.44,27.0,BIG,236.0,dict(zoom=[1.04,1.14],fx=["bw","halftone"],trans="glitch")),
      (27.0,28.60,BIG,221.0,dict(zoom=[1.06,1.12],trans="flash")),
-     (32.18,34.0,BIG,335.3,dict(zoom=[1.06,1.14],trans="kick")),
-     (34.0,36.367,SRC+"IMG_8643.mov",0.45,dict(zoom=[1.06,1.14],cy=0.30,trans="kick")),
-     (38.40,40.5,BIG,381.0,dict(zoom=[1.04,1.12],trans="flash"))]
+     (32.21,34.033,BIG,335.3,dict(zoom=[1.06,1.14],trans="kick")),
+     (34.033,36.40,BIG,312.0,dict(zoom=[1.04,1.12],cy=0.35,trans="kick")),
+     (38.433,40.533,BIG,381.0,dict(zoom=[1.04,1.12],trans="flash"))]
 # talk punch-ins (output time)
 punch={"S5":[(15.64,1.17,0.27)],"S6":[(21.12,1.34,0.25)],"S8":[(29.50,1.32,0.25)],"S3":[(5.733+1.0,1.16,0.27)]}
 # timeline of frames: for every frame decide talk or insert
@@ -50,7 +52,7 @@ for a,b in zip(cuts[:-1],cuts[1:]):
             if p["t"]<0: p["t"]=0
     segs.append(seg)
 # talk segments that resume after an insert keep their zoom continuity: fine.
-words=json.load(open('/home/user/work/proj/words3.json'))
+words=json.load(open('/home/user/work/proj4/words4.json'))
 # phrase grouping
 subs=[]; cur=[]
 def flush():
@@ -79,9 +81,9 @@ glow=[{"t0":1.50,"t1":2.86,"lines":[M("biraq biznes",56),A("ISHINDE ÓSTIM",124)
       {"t0":17.10,"t1":18.80,"lines":[M("paralel",54),A("MUǴALLIMSHILIK",112)],"y":0.58},
       {"t0":21.12,"t1":22.62,"lines":[M("adamlar menen islesiw",48),A("JUWAPKERSHILIK",112)],"y":0.56},
       {"t0":25.44,"t1":26.98,"lines":[M("doska aldınan",52),A("QURÍLÍS",170),A("MAYDANÍNA",124)],"y":0.55},
-      {"t0":30.0,"t1":31.20,"lines":[M("men",54),A("MUZAFFAR",170),A("SUVANOV",118)],"y":0.50},
-      {"t0":31.28,"t1":32.18,"lines":[A("BUL TEK",120),A("BASLANÍWÍ",150)],"y":0.58},
-      {"t0":39.06,"t1":40.45,"lines":[A("ÚLKEN",170),A("TARIYX",170),M("bilesiz",52)],"y":0.55}]
+      {"t0":30.05,"t1":31.25,"lines":[M("men",54),A("MUZAFFAR",170),A("SUVANOV",118)],"y":0.60},
+      {"t0":31.313,"t1":32.213,"lines":[A("BUL TEK",120),A("BASLANÍWÍ",150)],"y":0.58},
+      {"t0":39.093,"t1":40.483,"lines":[A("ÚLKEN",170),A("TARIYX",170),M("bilesiz",52)],"y":0.55}]
 behind=[{"t0":0.16,"t1":1.50,"text":"BIZNESMEN","y":0.25,"maxw":0.86},
         {"t0":3.20,"t1":4.54,"text":"1994","y":0.22,"maxw":0.8}]
 plan={"grade":{"contrast":1.07,"saturation":1.04},"sub_y":1190,"grain":5.0,"segments":segs,"subs":S,"glow":glow,"behind":behind,
