@@ -234,7 +234,7 @@ def main(plan_path, out_path):
                 gr = (gr - 128) * 1.18 + 122
                 f = np.repeat(gr[..., None], 3, axis=2)
                 f *= vignette(0.55)
-                fl = max(0.0, 1 - rel / 0.30)
+                fl = 0.0 if seg.get("noflash") else max(0.0, 1 - rel / 0.30)
                 if fl > 0:
                     f = f + (255 - f) * (0.85 * fl ** 1.6)
             f = np.clip(f, 0, 255)
