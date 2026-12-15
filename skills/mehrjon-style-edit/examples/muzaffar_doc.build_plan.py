@@ -8,7 +8,7 @@ talk=[("S1","IMG_8627.mov",1.45,0.0,[1.10,1.16],0.30),("S2","IMG_8637.mov",4.70,
  ("S7a","IMG_8637.mov",28.15,24.067,[1.12,1.16],0.28),("S7b","IMG_8637.mov",30.22,25.533,[1.28,1.32],0.26),
  ("S8","IMG_8627.mov",38.40,27.0,[1.18,1.24],0.27),("S9","IMG_8627.mov",41.95,30.0,[1.42,1.48],0.24),
  ("S10a","IMG_8636.mov",2.20,31.30,[1.05,1.12],0.28),("S10b","IMG_8639.mov",16.80,36.40,[1.10,1.15],0.27)]
-END=40.533
+END=41.333
 bounds=[x[3] for x in talk]+[END]
 BW={"S7a","S7b"}
 # b-roll inserts: (t0,t1,src,in,opts)
@@ -24,7 +24,7 @@ ins=[(1.50,2.867,BIG,112.0,dict(zoom=[1.06,1.14],pan=[-30,30],trans="glitch")),
      (27.0,28.60,BIG,221.0,dict(zoom=[1.06,1.12],trans="flash")),
      (32.21,34.033,BIG,335.3,dict(zoom=[1.06,1.14],trans="kick")),
      (34.033,36.40,BIG,312.0,dict(zoom=[1.04,1.12],cy=0.35,trans="kick")),
-     (38.433,40.533,BIG,381.0,dict(zoom=[1.04,1.12],trans="flash"))]
+     (38.433,41.333,BIG,380.6,dict(zoom=[1.04,1.12],trans="flash"))]
 # talk punch-ins (output time)
 punch={"S5":[(15.64,1.17,0.27)],"S6":[(21.12,1.34,0.25)],"S8":[(29.50,1.32,0.25)],"S3":[(5.733+1.0,1.16,0.27)]}
 # timeline of frames: for every frame decide talk or insert
@@ -87,7 +87,7 @@ glow=[{"t0":1.50,"t1":2.86,"lines":[M("biraq biznes",56),A("ISHINDE ÓSTIM",124)
 behind=[{"t0":0.16,"t1":1.50,"text":"BIZNESMEN","y":0.25,"maxw":0.86},
         {"t0":3.20,"t1":4.54,"text":"1994","y":0.22,"maxw":0.8}]
 plan={"grade":{"contrast":1.07,"saturation":1.04},"sub_y":1190,"grain":5.0,"segments":segs,"subs":S,"glow":glow,"behind":behind,
- "endcard":{"duration":3.5,"logo":"/home/user/work/ref3/logo.png","logo_size":600,"logo_y":780,
+ "fade_out":14,"_endcard_removed":{"duration":3.5,"logo":"/home/user/work/ref3/logo.png","logo_size":600,"logo_y":780,
    "lines":[{"text":"MUZAFFAR SUVANOV","font":"anton","size":112,"y":1220,"delay":0.45},
             {"text":"Mehrjon Stroy","size":46,"wght":700,"y":1320,"delay":0.65},
             {"text":"bul tek baslanıwı","size":38,"wght":500,"y":1385,"delay":0.85}]}}

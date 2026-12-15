@@ -342,6 +342,9 @@ def main(plan_path, out_path):
                         sc = 1.0 + 0.06 * (1 - ease_back((t - s["t0"]) / 0.16, 1.3))
                         paste(f, s["_spr"], W / 2, s.get("y", SUBY), sc, a)
                         break
+            fo = P.get("fade_out", 0)
+            if fo and si == len(segs) - 1 and k >= n - fo:
+                f = f * (1 - ease_io((k - (n - fo) + 1) / fo))
             # grain
             gn = cv2.resize(GRAIN[(K + k) % 6], (W, H), interpolation=cv2.INTER_LINEAR)
             f = f + gn[..., None] * P.get("grain", 5.0)
