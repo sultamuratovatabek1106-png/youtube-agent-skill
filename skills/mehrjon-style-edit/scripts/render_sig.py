@@ -87,6 +87,33 @@ def sub_sprite(A):
     return out
 
 
+def kup(t):
+    """Karakalpak upper case: ı -> Í, i -> I"""
+    return t.replace("ı", "Í").upper()
+
+
+def tracked_alpha(text, f, track=0.18, pad=30):
+    """caps text with letter spacing (em fraction) -> alpha, advance width"""
+    asc, desc = f.getmetrics(); sp = f.size * track
+    w = int(sum(f.getlength(c) + sp for c in text) - sp + 2 * pad) + 2
+    img = Image.new("L", (max(w, 2), asc + desc + 2 * pad), 0); d = ImageDraw.Draw(img); x = pad
+    for c in text:
+        d.text((x, pad), c, font=f, fill=255); x += f.getlength(c) + sp
+    return np.asarray(img, np.float32) / 255.0
+
+
+def soft_sprite(A, m=None, sh=0.55):
+    """white text, soft dark shadow; m = per-pixel brightness multiplier (karaoke dim)"""
+    S = cv2.GaussianBlur(A, (0, 0), 7) * sh
+    S = np.roll(S, 3, axis=0)
+    a_t = A * (m if m is not None else 1.0)
+    a = np.clip(a_t + S * (1 - A), 0, 1)
+    rgb = np.zeros(A.shape + (3,), np.float32)
+    rgb[:] = 255.0
+    rgb *= (a_t / np.maximum(a, 1e-6))[..., None]
+    return np.concatenate([rgb, a[..., None]], axis=2)
+
+
 def glow_sprite(A, core=(255, 255, 255), glow=BLUE, k=1.0):
     g1 = cv2.GaussianBlur(A, (0, 0), 5) * 1.0 * k
     g2 = cv2.GaussianBlur(A, (0, 0), 20) * 1.1 * k
@@ -252,7 +279,29 @@ def main(plan_path, out_path):
     f_small = font("Oswald-VF.ttf", 66, 600)
     f_big = font("Anton-Regular.ttf", 92)
     subs = P["subs"]
-    for s in subs:
+    LUX = P.get("theme") == "lux"
+    if LUX:
+        f_caps = font("Montserrat-VF.ttf", P.get("sub_size", 46), 600)
+        f_ser = font("PlayfairDisplay-Italic-VF.ttf", int(P.get("sub_size", 46) * 1.75), 500)
+        for s in subs:
+            parts = []; base_asc = max(f_caps.getmetrics()[0], f_ser.getmetrics()[0])
+            for w in s["words"]:
+                if w.get("big"):
+                    A0 = text_alpha([(w["w"], f_ser)], pad=30); fa = f_ser
+                else:
+                    A0 = tracked_alpha(kup(w["w"]), f_caps); fa = f_caps
+                parts.append((A0, fa.getmetrics()[0], w.get("t", s["t0"])))
+            gap = int(f_caps.size * 0.55)
+            Wd = sum(a.shape[1] - 60 for a, _, _ in parts) + gap * (len(parts) - 1) + 60
+            Hd = max(a.shape[0] - a_asc for a, a_asc, _ in parts) + base_asc + 4
+            A = np.zeros((Hd, Wd), np.float32); x = 0; spans = []
+            for a, a_asc, t in parts:
+                y = base_asc - a_asc
+                sub = A[y:y + a.shape[0], x:x + a.shape[1]]
+                np.maximum(sub, a[:sub.shape[0], :sub.shape[1]], out=sub)
+                spans.append((x + 30, x + a.shape[1] - 30, t)); x += a.shape[1] - 60 + gap
+            s["_A"] = A; s["_spans"] = spans; s["_cache"] = {}
+    for s in ([] if LUX else subs):
         runs = [(w["w"], f_big if w.get("big") else f_small) for w in s["words"]]
         A = text_alpha(runs, pad=30)
         if A.shape[1] > W * 0.9:                      # wrap into two lines
@@ -290,12 +339,21 @@ def main(plan_path, out_path):
             for L in R["lines"]:
                 ws = []
                 for w in L:
-                    if w["k"] == "b":
+                    if LUX and w["k"] == "b":
+                        f = font("PlayfairDisplay-Italic-VF.ttf", int(R.get("bs", 150) * fs * 1.05), 400)
+                    elif LUX:
+                        f = font("Montserrat-VF.ttf", int(R.get("ss", 56) * fs * 0.82), 600)
+                    elif w["k"] == "b":
                         f = font("PlusJakartaSans-VF.ttf", int(R.get("bs", 150) * fs), 800)
                     else:
                         f = font("PlusJakartaSans-Italic-VF.ttf", int(R.get("ss", 56) * fs), 600)
                     asc, desc = f.getmetrics()
-                    ws.append(dict(w=w, f=f, asc=asc, desc=desc, wd=f.getlength(w["w"]), sp=f.getlength(" ") * 0.85))
+                    txt = kup(w["w"]) if (LUX and w["k"] != "b") else w["w"]
+                    if LUX and w["k"] != "b":
+                        wd = tracked_alpha(txt, f, pad=20).shape[1] - 40
+                    else:
+                        wd = f.getlength(txt)
+                    ws.append(dict(w=w, txt=txt, f=f, asc=asc, desc=desc, wd=wd, sp=f.getlength(" ") * (1.3 if LUX else 0.85)))
                 lines.append(ws)
             widest = max(sum(x["wd"] for x in ws) + sum(x["sp"] for x in ws[:-1]) for ws in lines)
             if widest <= W * 0.90 or fs < 0.4:
@@ -314,10 +372,15 @@ def main(plan_path, out_path):
             tw = sum(x["wd"] for x in ws) + sum(x["sp"] for x in ws[:-1])
             x = W / 2 - tw / 2
             for it in ws:
-                A = np.pad(text_alpha([(it["w"]["w"], it["f"])], pad=20), 70)
-                if it["w"]["k"] == "b":
-                    spr = glow_sprite(A, core=(110, 170, 255), glow=BLUE, k=1.0)
+                if LUX and it["w"]["k"] != "b":
+                    A = np.pad(tracked_alpha(it["txt"], it["f"], pad=20), 70)
                 else:
+                    A = np.pad(text_alpha([(it["txt"], it["f"])], pad=20), 70)
+                if LUX:
+                    spr = soft_sprite(A, None, 0.6)
+                elif it["w"]["k"] == "b":
+                    spr = glow_sprite(A, core=(110, 170, 255), glow=BLUE, k=1.0)
+                elif not LUX:
                     spr = glow_sprite(A, core=(255, 255, 255), glow=(170, 200, 255), k=0.42)
                 sh, sw = spr.shape[:2]
                 cx = x - 90 + sw / 2
@@ -330,11 +393,12 @@ def main(plan_path, out_path):
     behind = P.get("behind", [])
     for b in behind:
         size = b.get("size", 360)
-        f = font("Anton-Regular.ttf", size)
+        fn = "PlayfairDisplay-Italic-VF.ttf" if P.get("theme") == "lux" else "Anton-Regular.ttf"
+        f = font(fn, size, 500) if "Playfair" in fn else font(fn, size)
         while f.getlength(b["text"]) > W * b.get("maxw", 0.94) and size > 80:
-            size -= 6; f = font("Anton-Regular.ttf", size)
+            size -= 6; f = font(fn, size, 500) if "Playfair" in fn else font(fn, size)
         A = np.pad(text_alpha([(b["text"], f)], pad=20), 60)
-        b["_spr"] = glow_sprite(A, k=0.55)
+        b["_spr"] = soft_sprite(A, None, 0.5) if P.get("theme") == "lux" else glow_sprite(A, k=0.55)
 
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
@@ -407,12 +471,18 @@ def main(plan_path, out_path):
                     dt = t - wd["t"]
                     if dt < 0:
                         continue
-                    a = ease_out(dt / 0.10) * fade
-                    if dt < 0.10:
-                        a *= 0.6 + 0.4 * ((K + k) % 2)
-                    sc = (1.0 + 0.16 * (1 - ease_back(dt / 0.22, 1.4))) * drift
+                    if LUX:
+                        a = ease_out(dt / 0.28) * fade
+                        sc = drift
+                        rise = 14 * (1 - ease_out(dt / 0.35))
+                    else:
+                        a = ease_out(dt / 0.10) * fade
+                        if dt < 0.10:
+                            a *= 0.6 + 0.4 * ((K + k) % 2)
+                        sc = (1.0 + 0.16 * (1 - ease_back(dt / 0.22, 1.4))) * drift
+                        rise = 0
                     cx = W / 2 + (wd["cx"] - W / 2) * drift
-                    cy = R.get("y", 0.56) * H + (wd["cy"] - R.get("y", 0.56) * H) * drift
+                    cy = R.get("y", 0.56) * H + (wd["cy"] - R.get("y", 0.56) * H) * drift + rise
                     paste(f, wd["spr"], cx, cy, sc, a)
             active_glow = None
             for i, gl in enumerate(glows):
@@ -431,7 +501,18 @@ def main(plan_path, out_path):
                 paste(f, spr, W / 2, gl.get("y", 0.56) * H, 1.0 + 0.015 * (t - gl["t0"]), fade * flick)
             else:
                 hide = any(b["t0"] - 0.05 <= t < b["t1"] + 0.2 and b.get("hide_subs") for b in behind)
-                for s in ([] if hide else subs):
+                for s in ([] if hide or not LUX else subs):
+                    if s["t0"] <= t < s["t1"]:
+                        nsp = sum(1 for _, _, tt in s["_spans"] if tt <= t + 0.02)
+                        if nsp not in s["_cache"]:
+                            m = np.full(s["_A"].shape[1], P.get("dim", 0.40), np.float32)
+                            for (x0, x1, _), i in zip(s["_spans"], range(nsp)):
+                                m[max(x0 - 20, 0):x1 + 20] = 1.0
+                            s["_cache"][nsp] = soft_sprite(np.pad(s["_A"], 30), np.pad(m, 30, constant_values=P.get("dim", 0.40))[None, :])
+                        a = ease_out((t - s["t0"]) / 0.12)
+                        paste(f, s["_cache"][nsp], W / 2, s.get("y", SUBY), 1.0, a)
+                        break
+                for s in ([] if hide or LUX else subs):
                     if s["t0"] <= t < s["t1"]:
                         a = ease_out((t - s["t0"]) / 0.07)
                         sc = 1.0 + 0.06 * (1 - ease_back((t - s["t0"]) / 0.16, 1.3))
