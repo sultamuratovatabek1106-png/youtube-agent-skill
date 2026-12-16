@@ -1,0 +1,513 @@
+[
+{
+"w": "Búgin",
+"t0": 0.0,
+"t1": 0.36,
+"hl": false,
+"start": true
+},
+{
+"w": "sizlerdi",
+"t0": 0.36,
+"t1": 0.98,
+"hl": false,
+"start": false
+},
+{
+"w": "Mehrjon",
+"t0": 0.98,
+"t1": 1.64,
+"hl": true,
+"start": false
+},
+{
+"w": "bizneslerimen",
+"t0": 1.64,
+"t1": 2.28,
+"hl": false,
+"start": false
+},
+{
+"w": "jaqınnan",
+"t0": 2.28,
+"t1": 2.84,
+"hl": false,
+"start": false
+},
+{
+"w": "tanıstıramız",
+"t0": 2.84,
+"t1": 3.36,
+"hl": false,
+"start": false
+},
+{
+"w": "Bul",
+"t0": 3.42,
+"t1": 3.82,
+"hl": false,
+"start": true
+},
+{
+"w": "bizneslerdiń",
+"t0": 3.82,
+"t1": 4.46,
+"hl": false,
+"start": false
+},
+{
+"w": "tiykarshısı",
+"t0": 4.46,
+"t1": 5.16,
+"hl": false,
+"start": false
+},
+{
+"w": "ákem",
+"t0": 5.16,
+"t1": 5.6,
+"hl": false,
+"start": false
+},
+{
+"w": "1997",
+"t0": 5.7,
+"t1": 6.44,
+"hl": true,
+"start": false
+},
+{
+"w": "jılı",
+"t0": 6.44,
+"t1": 7.4,
+"hl": false,
+"start": false
+},
+{
+"w": "baslaǵan",
+"t0": 7.4,
+"t1": 8.04,
+"hl": false,
+"start": false
+},
+{
+"w": "Házir",
+"t0": 8.14,
+"t1": 8.6,
+"hl": false,
+"start": true
+},
+{
+"w": "kúnde",
+"t0": 8.6,
+"t1": 9.0,
+"hl": false,
+"start": false
+},
+{
+"w": "bul",
+"t0": 9.0,
+"t1": 9.16,
+"hl": false,
+"start": false
+},
+{
+"w": "Mehrjon",
+"t0": 9.16,
+"t1": 9.72,
+"hl": true,
+"start": false
+},
+{
+"w": "biznesin",
+"t0": 9.72,
+"t1": 10.88,
+"hl": false,
+"start": false
+},
+{
+"w": "men",
+"t0": 10.88,
+"t1": 11.14,
+"hl": false,
+"start": false
+},
+{
+"w": "júrgizemen",
+"t0": 11.14,
+"t1": 11.66,
+"hl": false,
+"start": false
+},
+{
+"w": "Mehrjon",
+"t0": 11.88,
+"t1": 12.92,
+"hl": true,
+"start": true
+},
+{
+"w": "bul",
+"t0": 12.92,
+"t1": 13.44,
+"hl": false,
+"start": false
+},
+{
+"w": "qurılısta",
+"t0": 13.44,
+"t1": 14.28,
+"hl": false,
+"start": false
+},
+{
+"w": "sapalı",
+"t0": 14.3,
+"t1": 14.94,
+"hl": false,
+"start": false
+},
+{
+"w": "hámde",
+"t0": 15.12,
+"t1": 15.86,
+"hl": false,
+"start": true
+},
+{
+"w": "remontıńız",
+"t0": 15.86,
+"t1": 17.1,
+"hl": false,
+"start": false
+},
+{
+"w": "ushın",
+"t0": 17.1,
+"t1": 17.3,
+"hl": false,
+"start": false
+},
+{
+"w": "isenimli",
+"t0": 17.3,
+"t1": 17.92,
+"hl": false,
+"start": false
+},
+{
+"w": "sheshim",
+"t0": 17.92,
+"t1": 18.3,
+"hl": false,
+"start": false
+},
+{
+"w": "Mehrjon",
+"t0": 18.44,
+"t1": 19.24,
+"hl": true,
+"start": true
+},
+{
+"w": "11",
+"t0": 19.24,
+"t1": 19.96,
+"hl": true,
+"start": false
+},
+{
+"w": "túrli",
+"t0": 19.96,
+"t1": 20.5,
+"hl": false,
+"start": false
+},
+{
+"w": "ónimlerdiń",
+"t0": 20.5,
+"t1": 21.18,
+"hl": false,
+"start": false
+},
+{
+"w": "diler",
+"t0": 21.18,
+"t1": 22.04,
+"hl": false,
+"start": true
+},
+{
+"w": "sıpatında",
+"t0": 22.04,
+"t1": 22.56,
+"hl": false,
+"start": false
+},
+{
+"w": "fáaliyat",
+"t0": 22.56,
+"t1": 22.92,
+"hl": false,
+"start": false
+},
+{
+"w": "alıp",
+"t0": 22.92,
+"t1": 23.14,
+"hl": false,
+"start": false
+},
+{
+"w": "baradı",
+"t0": 23.14,
+"t1": 23.5,
+"hl": false,
+"start": false
+},
+{
+"w": "Bul",
+"t0": 23.5,
+"t1": 24.0,
+"hl": false,
+"start": true
+},
+{
+"w": "ónimler",
+"t0": 24.0,
+"t1": 24.5,
+"hl": false,
+"start": false
+},
+{
+"w": "eń",
+"t0": 24.5,
+"t1": 25.42,
+"hl": false,
+"start": false
+},
+{
+"w": "sapalı",
+"t0": 25.42,
+"t1": 25.84,
+"hl": false,
+"start": false
+},
+{
+"w": "qurılıs",
+"t0": 25.84,
+"t1": 26.38,
+"hl": false,
+"start": false
+},
+{
+"w": "materialları",
+"t0": 26.38,
+"t1": 27.14,
+"hl": false,
+"start": false
+},
+{
+"w": "hámde",
+"t0": 27.14,
+"t1": 27.76,
+"hl": false,
+"start": false
+},
+{
+"w": "kraskalar",
+"t0": 27.76,
+"t1": 28.4,
+"hl": false,
+"start": false
+},
+{
+"w": "Mehrjon",
+"t0": 28.4,
+"t1": 28.98,
+"hl": true,
+"start": false
+},
+{
+"w": "kraskaları",
+"t0": 28.98,
+"t1": 29.64,
+"hl": false,
+"start": false
+},
+{
+"w": "Onnan",
+"t0": 29.74,
+"t1": 30.7,
+"hl": false,
+"start": true
+},
+{
+"w": "tek",
+"t0": 30.7,
+"t1": 30.98,
+"hl": false,
+"start": false
+},
+{
+"w": "tısqarı",
+"t0": 30.98,
+"t1": 31.56,
+"hl": false,
+"start": false
+},
+{
+"w": "bizlerde",
+"t0": 31.56,
+"t1": 32.22,
+"hl": false,
+"start": false
+},
+{
+"w": "dekorativ",
+"t0": 32.22,
+"t1": 32.78,
+"hl": false,
+"start": false
+},
+{
+"w": "boyawlar",
+"t0": 32.78,
+"t1": 33.26,
+"hl": false,
+"start": false
+},
+{
+"w": "atachentalar",
+"t0": 33.54,
+"t1": 34.46,
+"hl": false,
+"start": false
+},
+{
+"w": "kafeller",
+"t0": 34.62,
+"t1": 35.3,
+"hl": false,
+"start": false
+},
+{
+"w": "bambuk",
+"t0": 35.76,
+"t1": 36.2,
+"hl": false,
+"start": false
+},
+{
+"w": "hámde",
+"t0": 36.2,
+"t1": 36.540000000000006,
+"hl": false,
+"start": false
+},
+{
+"w": "MDF",
+"t0": 36.540000000000006,
+"t1": 36.88,
+"hl": true,
+"start": false
+},
+{
+"w": "panelleriniń",
+"t0": 36.88,
+"t1": 37.62,
+"hl": false,
+"start": false
+},
+{
+"w": "keń",
+"t0": 37.62,
+"t1": 38.52,
+"hl": false,
+"start": false
+},
+{
+"w": "assortimenti",
+"t0": 38.52,
+"t1": 39.26,
+"hl": false,
+"start": false
+},
+{
+"w": "bar",
+"t0": 39.26,
+"t1": 39.4,
+"hl": false,
+"start": false
+},
+{
+"w": "Ustalarımız",
+"t0": 39.56,
+"t1": 40.3,
+"hl": false,
+"start": true
+},
+{
+"w": "ushın",
+"t0": 40.3,
+"t1": 40.54,
+"hl": false,
+"start": false
+},
+{
+"w": "ese",
+"t0": 40.54,
+"t1": 40.76,
+"hl": false,
+"start": false
+},
+{
+"w": "dúnya",
+"t0": 40.84,
+"t1": 41.22,
+"hl": false,
+"start": false
+},
+{
+"w": "reytinginde",
+"t0": 41.22,
+"t1": 41.72,
+"hl": false,
+"start": false
+},
+{
+"w": "joqarı",
+"t0": 41.72,
+"t1": 42.04,
+"hl": false,
+"start": false
+},
+{
+"w": "turıwshı",
+"t0": 42.04,
+"t1": 42.5,
+"hl": false,
+"start": false
+},
+{
+"w": "instrumentlerdi",
+"t0": 42.5,
+"t1": 43.7,
+"hl": false,
+"start": false
+},
+{
+"w": "alıp",
+"t0": 43.7,
+"t1": 43.92,
+"hl": false,
+"start": false
+},
+{
+"w": "kelemiz",
+"t0": 43.92,
+"t1": 44.3,
+"hl": false,
+"start": false
+}
+]
