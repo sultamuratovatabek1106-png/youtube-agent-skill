@@ -14,13 +14,16 @@
 - Звук: голос (шумодав, EQ, де-эссер, компрессор), подложка Mixkit «Christmas Jazz» (id 503) −28 LUFS под голосом
   с сайдчейном, подъём на заставке; мягкие whoosh на переходах, chime/sparkle на карточках. Итог −14 LUFS, TP −1,5.
 
+## Версия 2 (правки клиента)
+- Вырезана пауза 0:06–0:07 (тишина и вдох на стыке 1-й и 2-й локации, кадры 181–203 старого монтажа): `segs.json` теперь из трёх кусков, все тайминги сдвинуты на −0,767 с.
+- **Музыки нет** (клиент: «музыка не нужна»). Сведение: `python3 mix_nomusic.py` — голос + тихие SFX, −14 LUFS.
+
 ## Как пересобрать (например, когда придёт номер)
 ```bash
 # up.mp4 и voice.wav: см. сегменты в segs.json (scale 1080x1920 lanczos + unsharp; голосовая цепочка — в README выше)
 # вписать номер: plan.json -> endcard.phone
 python3 sfx.py sfx
 python3 render.py plan.json video_noaudio.mp4      # ~4 мин, шрифты в ../fonts (google/fonts)
-curl -sSfL -o 503.mp3 https://assets.mixkit.co/music/503/503.mp3
-python3 mix.py 503.mp3 0.45 0                       # -> mix.wav
+python3 mix_nomusic.py                              # -> mix.wav (без музыки)
 ffmpeg -i video_noaudio.mp4 -i mix.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 23 -c:a aac -b:a 192k out.mp4
 ```
