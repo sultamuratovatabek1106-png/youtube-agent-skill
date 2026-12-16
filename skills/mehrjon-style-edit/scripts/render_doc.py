@@ -60,6 +60,35 @@ def text_alpha(runs, pad=40, gap=0.28):
     return np.asarray(img, np.float32) / 255.0
 
 
+def tracked_alpha(text, f, sp, pad=30):
+    asc, desc = f.getmetrics()
+    w = int(sum(f.getlength(c) for c in text) + sp * max(len(text) - 1, 0) + 2 * pad)
+    img = Image.new("L", (max(w, 2), asc + desc + 2 * pad), 0)
+    d = ImageDraw.Draw(img); x = pad
+    for c in text:
+        d.text((x, pad), c, font=f, fill=255); x += f.getlength(c) + sp
+    return np.asarray(img, np.float32) / 255.0
+
+
+def line_alpha(L):
+    kind = L.get("font")
+    if kind == "anton":
+        return text_alpha([(L["text"], font("Anton-Regular.ttf", L["size"]))], pad=30)
+    if kind == "script":
+        size = int(L["size"] * 1.18)
+        while font("GreatVibes-Regular.ttf", size).getlength(L["text"]) > W * 0.86 and size > 60:
+            size -= 4
+        return text_alpha([(L["text"], font("GreatVibes-Regular.ttf", size))], pad=40)
+    if kind == "caps":
+        f = font("Montserrat-VF.ttf", L["size"], L.get("wght", 400))
+        A = tracked_alpha(L["text"].upper(), f, L["size"] * 0.26)
+        if L.get("rule"):
+            h = A.shape[0]; w = A.shape[1]
+            A = np.vstack([np.zeros((14, w), np.float32), A]); A[6:8, int(w * 0.3):int(w * 0.7)] = 0.85
+        return A
+    return text_alpha([(L["text"], font("Montserrat-VF.ttf", L["size"], L.get("wght", 700)))], pad=30)
+
+
 def stack_lines(alphas, align="center", lead=0.0):
     wmax = max(a.shape[1] for a in alphas)
     hs = [a.shape[0] for a in alphas]
@@ -83,6 +112,17 @@ def sub_sprite(A):
     rgb *= (A / np.maximum(a, 1e-6))[..., None]
     out = np.concatenate([rgb, a[..., None]], axis=2)
     return out
+
+
+def plain_sprite(A):
+    """white text with a soft dark halo, readable on light backgrounds."""
+    s1 = cv2.GaussianBlur(A, (0, 0), 4) * 0.9
+    s2 = cv2.GaussianBlur(A, (0, 0), 22) * 0.55
+    sh = np.clip(np.roll(s1, 3, axis=0) + s2, 0, 0.92)
+    a = np.clip(A + sh * (1 - A), 0, 1)
+    rgb = np.zeros(A.shape + (3,), np.float32); rgb[:] = 255.0
+    rgb *= (A / np.maximum(a, 1e-6))[..., None]
+    return np.concatenate([rgb, a[..., None]], axis=2)
 
 
 def glow_sprite(A, core=(255, 255, 255), glow=BLUE, k=1.0):
@@ -227,7 +267,28 @@ def main(plan_path, out_path):
     f_small = font("Oswald-VF.ttf", 66, 600)
     f_big = font("Anton-Regular.ttf", 92)
     subs = P["subs"]
+    KAR = P.get("sub_style") == "tracked"
+    f_tr = font("Montserrat-VF.ttf", P.get("sub_size", 46), P.get("sub_wght", 500))
+    def kar_sprite(words, nlit):
+        sp = P.get("sub_size", 46) * 0.24
+        parts = [tracked_alpha(w["w"].upper(), f_tr, sp, pad=24) for w in words]
+        gap = int(f_tr.getlength(" ") * 1.6)
+        h = max(p.shape[0] for p in parts); wtot = sum(p.shape[1] for p in parts) + gap * (len(parts) - 1)
+        A = np.zeros((h, wtot), np.float32); G = np.zeros_like(A); x = 0
+        for j, p in enumerate(parts):
+            (A if j < nlit else G)[:p.shape[0], x:x + p.shape[1]] = p; x += p.shape[1] + gap
+        tot = np.clip(A + G * 0.62, 0, 1)
+        base = np.clip(A + G, 0, 1)
+        sh = np.clip(np.roll(cv2.GaussianBlur(base, (0, 0), 4), 3, axis=0) * 0.9 + cv2.GaussianBlur(base, (0, 0), 18) * 0.6, 0, 0.9)
+        a = np.clip(tot + sh * (1 - tot), 0, 1)
+        rgb = np.zeros(A.shape + (3,), np.float32)
+        lum = (A * 255 + G * 0.62 * 175) / np.maximum(tot, 1e-6)
+        rgb[:] = lum[..., None]; rgb *= (tot / np.maximum(a, 1e-6))[..., None]
+        return np.concatenate([rgb, a[..., None]], axis=2)
     for s in subs:
+        if KAR:
+            s["_kar"] = [kar_sprite(s["words"], i) for i in range(len(s["words"]) + 1)]
+            continue
         runs = [(w["w"], f_big if w.get("big") else f_small) for w in s["words"]]
         A = text_alpha(runs, pad=30)
         if A.shape[1] > W * 0.9:                      # wrap into two lines
@@ -241,30 +302,33 @@ def main(plan_path, out_path):
         alphas = []
         left = nchars
         for L in gl["lines"]:
-            txt = L["text"][:max(0, left)]
+            frac = clamp01(left / max(len(L["text"]), 1))
             left -= len(L["text"])
-            if L.get("font") == "anton":
-                f = font("Anton-Regular.ttf", L["size"])
-            else:
-                f = font("Montserrat-VF.ttf", L["size"], L.get("wght", 700))
-            alphas.append(text_alpha([(txt if txt else " ", f)], pad=30))
+            A = line_alpha(L).copy()
+            if frac < 1:      # wipe reveal left -> right with a soft edge
+                w = A.shape[1]; edge = frac * (w + 40) - 20
+                ramp = np.clip((edge - np.arange(w)) / 20.0, 0, 1).astype(np.float32)
+                A *= ramp[None, :]
+            alphas.append(A)
         return stack_lines(alphas, lead=gl.get("lead", 40))
     gcache = {}
     def glow_spr(i, nchars):
         k = (i, nchars)
         if k not in gcache:
-            gcache[k] = glow_sprite(np.pad(glow_lines(glows[i], nchars), 70))
+            A = np.pad(glow_lines(glows[i], nchars), 70)
+            gcache[k] = plain_sprite(A) if P.get("plain") else glow_sprite(A)
         return gcache[k]
 
     # --- behind text
     behind = P.get("behind", [])
     for b in behind:
         size = b.get("size", 360)
-        f = font("Anton-Regular.ttf", size)
+        fn = "GreatVibes-Regular.ttf" if b.get("font") == "script" else "Anton-Regular.ttf"
+        f = font(fn, size)
         while f.getlength(b["text"]) > W * b.get("maxw", 0.94) and size > 80:
-            size -= 6; f = font("Anton-Regular.ttf", size)
-        A = np.pad(text_alpha([(b["text"], f)], pad=20), 60)
-        b["_spr"] = glow_sprite(A, k=0.55)
+            size -= 6; f = font(fn, size)
+        A = np.pad(text_alpha([(b["text"], f)], pad=60), 60)
+        b["_spr"] = plain_sprite(A) if P.get("plain") else glow_sprite(A, k=0.55)
 
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
@@ -328,19 +392,23 @@ def main(plan_path, out_path):
             if active_glow is not None:
                 gl = glows[active_glow]
                 total = sum(len(L["text"]) for L in gl["lines"])
-                dur_type = min(0.45, 0.035 * total)
+                dur_type = min(0.55, 0.035 * total)
                 nch = total if t - gl["t0"] >= dur_type else int(total * (t - gl["t0"]) / dur_type) + 1
                 spr = glow_spr(active_glow, nch)
                 fade = 1 - ease_io((t - gl["t1"]) / 0.25) if t > gl["t1"] else 1
-                flick = 1.0 if t - gl["t0"] > 0.12 else (0.55 + 0.45 * ((K + k) % 2))
+                flick = 1.0 if (P.get("plain") or t - gl["t0"] > 0.12) else (0.55 + 0.45 * ((K + k) % 2))
                 paste(f, spr, W / 2, gl.get("y", 0.56) * H, 1.0 + 0.015 * (t - gl["t0"]), fade * flick)
             else:
                 hide = any(b["t0"] - 0.05 <= t < b["t1"] + 0.2 and b.get("hide_subs") for b in behind)
                 for s in ([] if hide else subs):
                     if s["t0"] <= t < s["t1"]:
-                        a = ease_out((t - s["t0"]) / 0.07)
-                        sc = 1.0 + 0.06 * (1 - ease_back((t - s["t0"]) / 0.16, 1.3))
-                        paste(f, s["_spr"], W / 2, s.get("y", SUBY), sc, a)
+                        a = ease_out((t - s["t0"]) / 0.10)
+                        if KAR:
+                            nlit = sum(1 for w in s["words"] if t >= w["t0"])
+                            paste(f, s["_kar"][nlit], W / 2, s.get("y", SUBY) + 10 * (1 - a), 1.0, a)
+                        else:
+                            sc = 1.0 + 0.06 * (1 - ease_back((t - s["t0"]) / 0.16, 1.3))
+                            paste(f, s["_spr"], W / 2, s.get("y", SUBY), sc, a)
                         break
             fo = P.get("fade_out", 0)
             if fo and si == len(segs) - 1 and k >= n - fo:

@@ -61,7 +61,7 @@ STARTS={"Ákem","Al","Búgingi","Hámde","Doska","Ákemniń","Men","Bul","Aldaǵ
 seen_m=0
 for i,w in enumerate(words):
     brk = w["w"] in STARTS or (w["w"]=="Muǵallimshilik")
-    if cur and (brk or w["t0"]-cur[-1]["t1"]>0.3 or len(cur)>=3 or sum(len(x["w"]) for x in cur)+len(w["w"])>20):
+    if cur and (brk or w["t0"]-cur[-1]["t1"]>0.3 or len(cur)>=2 or sum(len(x["w"]) for x in cur)+len(w["w"])>18):
         flush()
     cur.append(w)
 flush()
@@ -72,21 +72,23 @@ for k,ph in enumerate(subs):
     if not any(big) and len(ph)>=2:
         L=max(range(len(ph)),key=lambda j:len(ph[j]["w"]))
         if len(ph[L]["w"])>=6: big[L]=True
-    S.append({"t0":t0,"t1":t1,"words":[{"w":w["w"],"big":b} for w,b in zip(ph,big)]})
+    S.append({"t0":t0,"t1":t1,"words":[{"w":w["w"],"big":b,"t0":w["t0"]} for w,b in zip(ph,big)]})
 M=lambda t,s,w=700:{"text":t,"size":s,"wght":w}
 A=lambda t,s:{"text":t,"size":s,"font":"anton"}
-glow=[{"t0":1.50,"t1":2.86,"lines":[M("biraq biznes",56),A("ISHINDE ÓSTIM",124)],"y":0.56},
-      {"t0":7.12,"t1":9.70,"lines":[M("bir neshe bizneslerdiń",50),A("DILERLIGIN",150),M("alǵan",50)],"y":0.55},
-      {"t0":10.86,"t1":13.18,"lines":[M("2017-jılı",56),A("MEHRJON STROY",124),M("magazinin ashtı",50)],"y":0.60},
-      {"t0":17.10,"t1":18.80,"lines":[M("paralel",54),A("MUǴALLIMSHILIK",112)],"y":0.58},
-      {"t0":21.12,"t1":22.62,"lines":[M("adamlar menen islesiw",48),A("JUWAPKERSHILIK",112)],"y":0.56},
-      {"t0":25.44,"t1":26.98,"lines":[M("doska aldınan",52),A("QURÍLÍS",170),A("MAYDANÍNA",124)],"y":0.55},
-      {"t0":30.05,"t1":31.25,"lines":[M("men",54),A("MUZAFFAR",170),A("SUVANOV",118)],"y":0.60},
-      {"t0":31.313,"t1":32.213,"lines":[A("BUL TEK",120),A("BASLANÍWÍ",150)],"y":0.58},
-      {"t0":39.093,"t1":40.483,"lines":[A("ÚLKEN",170),A("TARIYX",170),M("bilesiz",52)],"y":0.55}]
-behind=[{"t0":0.16,"t1":1.50,"text":"BIZNESMEN","y":0.25,"maxw":0.86},
-        {"t0":3.20,"t1":4.54,"text":"1994","y":0.22,"maxw":0.8}]
-plan={"grade":{"contrast":1.07,"saturation":1.04},"sub_y":1190,"grain":5.0,"segments":segs,"subs":S,"glow":glow,"behind":behind,
+S_=lambda t,sz=150:{"text":t,"size":sz,"font":"script"}
+C=lambda t,sz=34,rule=False:{"text":t,"size":sz,"font":"caps","rule":rule}
+glow=[{"t0":1.50,"t1":2.86,"lines":[C("biraq biznes"),S_("ishinde óstim",160)],"y":0.56,"lead":10},
+      {"t0":7.12,"t1":9.70,"lines":[C("bir neshe bizneslerdiń"),S_("dilerligin",180),C("alǵan",34,True)],"y":0.56,"lead":10},
+      {"t0":10.86,"t1":13.18,"lines":[S_("Mehrjon Stroy",165),C("2017-jılı",36,True)],"y":0.60,"lead":10},
+      {"t0":17.10,"t1":18.80,"lines":[C("paralel"),S_("muǵallimshilik",150)],"y":0.58,"lead":10},
+      {"t0":21.12,"t1":22.62,"lines":[S_("juwapkershilik",145),C("adamlar menen islesiw",32,True)],"y":0.56,"lead":10},
+      {"t0":25.44,"t1":26.98,"lines":[C("doska aldınan"),S_("qurılıs",190),S_("maydanına",150)],"y":0.55,"lead":40},
+      {"t0":30.05,"t1":31.25,"lines":[S_("Muzaffar",190),C("Suvanov",40,True)],"y":0.60,"lead":10},
+      {"t0":31.313,"t1":32.213,"lines":[C("bul tek"),S_("baslanıwı",180)],"y":0.58,"lead":10},
+      {"t0":39.093,"t1":40.483,"lines":[S_("úlken tariyx",170),C("bilesiz",36,True)],"y":0.55,"lead":10}]
+behind=[{"t0":0.16,"t1":1.50,"text":"Biznesmen","y":0.25,"maxw":0.80,"font":"script"},
+        {"t0":3.20,"t1":4.54,"text":"1994","y":0.22,"maxw":0.75,"font":"script"}]
+plan={"plain":True,"sub_style":"tracked","sub_size":48,"sub_wght":500,"grade":{"contrast":1.07,"saturation":1.04},"sub_y":1260,"grain":5.0,"segments":segs,"subs":S,"glow":glow,"behind":behind,
  "fade_out":14,"_endcard_removed":{"duration":3.5,"logo":"/home/user/work/ref3/logo.png","logo_size":600,"logo_y":780,
    "lines":[{"text":"MUZAFFAR SUVANOV","font":"anton","size":112,"y":1220,"delay":0.45},
             {"text":"Mehrjon Stroy","size":46,"wght":700,"y":1320,"delay":0.65},
