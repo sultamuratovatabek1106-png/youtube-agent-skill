@@ -125,8 +125,9 @@ class LuxCard:
         sans = self.sans
         self.title = self.tracked(ec.get("title", ""), self.font(sans, 34, 500), (255, 255, 255), 0.38, 0.75) \
             if ec.get("title") else None
-        self.phone = self.tracked(ec.get("phone", ""), self.font(sans, 86, 300), (255, 255, 255), 0.05) \
-            if ec.get("phone") else None
+        ph = ec.get("phone") or []
+        ph = [ph] if isinstance(ph, str) else ph
+        self.phones = [self.tracked(x, self.font(sans, 78 if len(ph) > 1 else 86, 300), (255, 255, 255), 0.05) for x in ph if x]
         self.lines = [self.tracked(t, self.font(sans, 31, 400), (255, 255, 255), 0.28, 0.80)
                       for t in ec.get("lines", [])[:2]]
         self.Y = lambda y: y * H / 1920
@@ -194,16 +195,17 @@ class LuxCard:
             self.paste(img, spr, W / 2 - w / 2, Y(cy) - h / 2 + rise * self.sc * (1 - e), e)
 
         fade_up(self.title, 978, *TITLE_T)
-        if self.phone is not None:
-            u = clamp01((t - PHONE_T[0]) / PHONE_T[1])
+        for n, spr in enumerate(self.phones):
+            u = clamp01((t - PHONE_T[0] - 0.18 * n) / PHONE_T[1])
             if u > 0:
-                h, w = self.phone.shape[:2]
+                h, w = spr.shape[:2]
                 edge = 90 * self.sc
                 pos = -edge + (w + 2 * edge) * ease_io(u)
                 mask = np.clip((pos - np.arange(w, dtype=np.float32)) / edge, 0, 1)[None, :].repeat(h, 0)
-                self.paste(img, self.phone, W / 2 - w / 2, Y(1068) - h / 2, 1.0, mask)
+                self.paste(img, spr, W / 2 - w / 2, Y(1068 + 96 * n) - h / 2, 1.0, mask)
+        extra = 96 * max(0, len(self.phones) - 1)
         for n, spr in enumerate(self.lines):
-            fade_up(spr, 1172 + 52 * n, LINES_T[0] + LINES_T[2] * n, LINES_T[1], 10)
+            fade_up(spr, 1172 + extra + 52 * n, LINES_T[0] + LINES_T[2] * n, LINES_T[1], 10)
 
         # film grain
         img += self.rng.normal(0, 3.2, (H, W, 1)).astype(np.float32)

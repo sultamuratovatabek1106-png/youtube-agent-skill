@@ -13,6 +13,7 @@ FONTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fonts")
 SANS = os.path.join(FONTS, "Montserrat.ttf")
 SERIF = os.path.join(FONTS, "CormorantGaramond.ttf")
 SERIF_IT = os.path.join(FONTS, "CormorantGaramond-Italic.ttf")
+SCRIPT = os.path.join(FONTS, "GreatVibes.ttf")
 CFG = json.load(open(sys.argv[1]))
 OUT = sys.argv[2]
 SRC_N = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries",
@@ -113,8 +114,13 @@ def text_sprite(txt, f, track_em=0.0, color=(255, 255, 255)):
     wid = sum(adv) + tr * max(0, len(txt) - 1)
     im = Image.new("RGBA", (int(wid + 2 * pad), asc + desc + 2 * pad), (0, 0, 0, 0))
     d = ImageDraw.Draw(im); x = pad
-    for c, a in zip(txt, adv):
-        d.text((x, pad + asc), c, font=f, fill=color + (255,), anchor="ls", features=["lnum"]); x += a + tr
+    if track_em == 0:                         # whole string: keeps script joins and kerning
+        wid = f.getlength(txt, features=["lnum"])
+        im = Image.new("RGBA", (int(wid + 2 * pad), asc + desc + 2 * pad), (0, 0, 0, 0))
+        ImageDraw.Draw(im).text((pad, pad + asc), txt, font=f, fill=color + (255,), anchor="ls", features=["lnum"])
+    else:
+        for c, a in zip(txt, adv):
+            d.text((x, pad + asc), c, font=f, fill=color + (255,), anchor="ls", features=["lnum"]); x += a + tr
     arr = np.asarray(im).astype(np.float32)[..., [2, 1, 0, 3]]
     return arr, pad + asc, pad, wid
 
@@ -141,20 +147,41 @@ def paste(dst, spr, x0, y0, alpha=1.0, shadow=None, mask=None):
 
 # ---------------- captions ----------------
 CAP = CFG["captions"]
-F_SANS = font(SANS, CAP["sans_px"], 500)
-F_KEY = font(SERIF_IT, CAP["key_px"], 600)
+F_SANS = font(SANS, CAP["sans_px"], 450)
+F_KEY = font(SCRIPT, CAP["key_px"])
+F_BRAND = font(SANS, CAP["sans_px"] * 1.25, 500)
 PH = json.load(open("phrases.json"))
 PH[0][0]["s"] = max(PH[0][0]["s"], 0.18)
 
 
-def build_phrase(ph):
+def kk_upper(s):
+    return s.replace("ı", "Í").replace("i", "I").upper()
+
+
+def with_glow(spr, blur=13, alpha=0.42):
+    g = np.zeros_like(spr); g[..., :3] = 255
+    g[..., 3] = cv2.GaussianBlur(spr[..., 3], (0, 0), blur) * alpha
+    return g
+
+
+def build_phrase(ph, scale=1.0):
     items = []
     for w in ph:
-        f = F_KEY if w["key"] else F_SANS
-        spr, base, pad, wid = text_sprite(w["w"], f, 0.0 if w["key"] else CAP["track"])
-        items.append(dict(w=w, spr=spr, base=base, pad=pad, wid=wid, sh=with_shadow(spr, 10, 0.6)))
-    gap = F_SANS.size * 0.32
+        if w["w"] == "SKAT":
+            f, txt, tr, kind = F_BRAND, "SKAT", 0.34, "brand"
+        elif w["key"]:
+            f, txt, tr, kind = F_KEY, w["w"], 0.0, "key"
+        else:
+            f, txt, tr, kind = F_SANS, kk_upper(w["w"]), CAP["track"], "base"
+        if scale != 1.0:
+            f = font(f.path, f.size * scale, 450 if kind == "base" else (500 if kind == "brand" else None))
+        spr, base, pad, wid = text_sprite(txt, f, tr)
+        items.append(dict(w=w, kind=kind, spr=spr, base=base, pad=pad, wid=wid, sh=with_shadow(spr, 10, 0.6),
+                          glow=with_glow(spr) if kind == "key" else None))
+    gap = F_SANS.size * scale * 0.55
     total = sum(i["wid"] for i in items) + gap * (len(items) - 1)
+    if total > W * 0.88 and scale == 1.0:
+        return build_phrase(ph, W * 0.88 / total)
     x = W / 2 - total / 2
     for i in items:
         i["x"] = x - i["pad"]; x += i["wid"] + gap
@@ -183,8 +210,11 @@ def draw_captions(img, t):
             w = it["w"]
             v = cl((t - w["s"]) / 0.09)
             a = A * (CAP["dim"] + (1 - CAP["dim"]) * v)
-            lift = -3 * ease_out(v) if w["key"] else 0
-            paste(img, it["spr"], it["x"], y_base - it["base"] + dy + lift, a, it["sh"])
+            lift = -3 * ease_out(v) if it["kind"] == "key" else 0
+            yy = y_base - it["base"] + dy + lift
+            if it["glow"] is not None:
+                paste(img, it["glow"], it["x"], yy, a * ease_out(v))
+            paste(img, it["spr"], it["x"], yy, a, it["sh"])
 
 
 # ---------------- cards ----------------
@@ -199,11 +229,11 @@ def fit_font(path, txt, wght, max_w, start, track):
 
 CARDS = []
 for c in CFG["cards"]:
-    fb = fit_font(SERIF, c["big"], 500, W * c.get("maxw", 0.80), c.get("px", 300), 0.0)
+    fb = fit_font(SCRIPT, c["big"], None, W * c.get("maxw", 0.80), c.get("px", 300), 0.0)
     big = text_sprite(c["big"], fb, 0.0)
     fs = font(SANS, 30, 500)
     sub = text_sprite(c["sub"], fs, 0.42)
-    CARDS.append(dict(c=c, big=big, big_sh=with_shadow(big[0], 16, 0.55, 4), sub=sub,
+    CARDS.append(dict(c=c, big=big, big_sh=with_shadow(big[0], 16, 0.55, 4), big_glow=with_glow(big[0], 18, 0.45), sub=sub,
                       sub_sh=with_shadow(sub[0], 8, 0.5)))
 
 
@@ -221,6 +251,8 @@ def draw_cards(img, t):
         sp = cv2.resize(spr, (int(w * s), int(h * s)), interpolation=cv2.INTER_LINEAR) if abs(s - 1) > 1e-3 else spr
         shd = cv2.resize(C["big_sh"], (sp.shape[1], sp.shape[0])) if sp is not spr else C["big_sh"]
         x0 = W / 2 - sp.shape[1] / 2; y0 = yb - base * s + 18 * (1 - e)
+        gl = cv2.resize(C["big_glow"], (sp.shape[1], sp.shape[0])) if sp is not spr else C["big_glow"]
+        paste(img, gl, x0, y0, e * fo)
         paste(img, sp, x0, y0, e * fo, shd)
         # sheen across the figure
         v = cl((lt - 0.65) / 0.75)
@@ -247,6 +279,36 @@ def draw_cards(img, t):
         paste(img, sspr, W / 2 - sspr.shape[1] / 2, yb + 84 - sbase + 10 * (1 - ev), ev * fo * 0.85, C["sub_sh"])
 
 
+# ---------------- phone numbers (on "tómendegi nomerlerge ...") ----------------
+PHN = CFG.get("phones")
+PHS = []
+if PHN:
+    fph = font(SANS, PHN.get("px", 60), 350)
+    for n in PHN["nums"]:
+        spr = text_sprite(n, fph, 0.08)
+        PHS.append((spr, with_shadow(spr[0], 10, 0.65)))
+
+
+def draw_phones(img, t):
+    if not PHN or t < PHN["t0"]: return
+    lt = t - PHN["t0"]
+    # hairline above
+    v = cl((lt - 0.0) / 0.5)
+    if v > 0:
+        half = 70 * ease_io(v); y = int(PHN["y"] - 70)
+        xa, xb = int(W / 2 - half), int(W / 2 + half)
+        if xb - xa > 2:
+            img[y:y + 2, xa:xb] = img[y:y + 2, xa:xb] * 0.15 + 225 * 0.85
+    for n, ((spr, base, pad, wid), sh) in enumerate(PHS):
+        u = cl((lt - 0.15 - 0.18 * n) / 0.65)
+        if u <= 0: continue
+        h, w = spr.shape[:2]; edge = 90
+        pos = -edge + (w + 2 * edge) * ease_io(u)
+        mask = np.clip((pos - np.arange(w, dtype=np.float32)) / edge, 0, 1)[None, :].repeat(h, 0)
+        y = PHN["y"] + n * PHN.get("gap", 86) - base
+        paste(img, spr, W / 2 - w / 2, y, 1.0, sh * mask, mask)
+
+
 # ---------------- end card ----------------
 EC = CFG.get("endcard")
 
@@ -263,6 +325,10 @@ for k in range(SRC_N):
     if len(buf) < W * H * 3: break
     t = k / FPS
     if k < k0 - 1: continue
+    TEST = os.environ.get("TEST")
+    if TEST and not any(abs(t - float(x)) < 0.5 / FPS for x in TEST.split(",")):
+        if t > max(float(x) for x in TEST.split(",")): break
+        continue
     fr = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
     z, ax, ay, blur, lift = camera(t)
     img = warp(fr, z, ax, ay)
@@ -274,9 +340,11 @@ for k in range(SRC_N):
     last_clean = np.clip(x, 0, 255).astype(np.uint8)
     draw_cards(x, t)
     draw_captions(x, t)
+    draw_phones(x, t)
     x = grain(x)
     out = np.clip(x, 0, 255).astype(np.uint8)
     last_out = out
+    if TEST: cv2.imwrite(f"test_{t:05.2f}.png", out[::2, ::2]); continue
     if k >= k0: enc.stdin.write(out.tobytes())
     if k % 150 == 0: print(f"{t:6.2f}s", flush=True)
 dec.stdout.close(); dec.wait()
@@ -293,6 +361,7 @@ if EC:
         enc.stdin.write(fr.tobytes())
     for name, dt, vol in LUX_EVENTS:
         if name == "chime" and not EC.get("phone"): continue
+        if name == "chime": vol = vol * 0.6
         events.append(dict(sfx=name, t=T0 + dt, vol=vol * EC.get("sfx_gain", 1.0)))
 enc.stdin.close(); enc.wait()
 dur = SRC_N / FPS + N_END / FPS
