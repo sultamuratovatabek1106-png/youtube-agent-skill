@@ -26,6 +26,16 @@
   и на заставке lux (два номера столбиком, заставка 4,2 с).
 - Шрифты с «ǵ»: в cmap её нет у многих, но HarfBuzz собирает g + акут; проверять по кадру.
 
+## Версия 4 — шрифт как в Muzaffar_v5_light (текущая)
+`python3 render4.py plan4.json video_noaudio.mp4` (стиль «документальный» из mehrjon-style-edit):
+- субтитры фразами: Oswald 600 / 66 px + одно слово Anton 92 px (ключевое, иначе самое длинное), y 1290, поп 0,16 с;
+- крупные фразы `glow`: Montserrat 700 мелко + Anton крупно, белые буквы, синее свечение (40,110,255) с точками,
+  печать по буквам ≤0,45 с, мигание 0,12 с; на это время субтитры скрыты: 25% · SKAT · AQSHA TÓLEMEYSIZ ·
+  1 MILLION SOM · 16 DEKABR — 16 YANVAR;
+- слово за спиной «JAŃA JÍL» 0,15–3,5 с (y 0,315, маска u2net_human_seg.onnx из релиза rembg v0.0.0 в `../models`);
+- номера — Anton со свечением, печатаются со слова «tómendegi»; заставка 4,2 с: SKAT, номера, строка про скидку.
+Шрифты: Oswald[wght], Anton, Montserrat[wght] из google/fonts в `../fonts`.
+
 ## Как пересобрать (например, когда придёт номер)
 ```bash
 # up.mp4 и voice.wav: см. сегменты в segs.json (scale 1080x1920 lanczos + unsharp; голосовая цепочка — в README выше)
