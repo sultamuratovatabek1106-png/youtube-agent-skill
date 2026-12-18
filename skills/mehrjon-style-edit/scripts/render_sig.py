@@ -114,7 +114,53 @@ def soft_sprite(A, m=None, sh=0.55):
     return np.concatenate([rgb, a[..., None]], axis=2)
 
 
+STYLES = {
+    # name: (gradient stops top->bottom for letters, glow colour, glow strength, dark edge)
+    "blue":   (None, BLUE, 1.0, 0.0),
+    "gold":   ([(255, 246, 205), (247, 214, 120), (214, 158, 46), (255, 226, 140), (166, 110, 24)], (255, 168, 40), 0.75, 0.55),
+    "chrome": ([(255, 255, 255), (214, 232, 255), (120, 170, 255), (235, 245, 255), (70, 120, 230)], (40, 110, 255), 0.9, 0.45),
+    "whitegold": (None, (255, 180, 60), 0.9, 0.0),
+}
+GLOW_STYLE = "blue"
+
+
+def grad_fill(A, stops):
+    """per-row gradient over the letters' vertical extent"""
+    rows = np.where(A.max(axis=1) > 0.1)[0]
+    if len(rows) == 0:
+        return np.ones(A.shape + (3,), np.float32) * 255
+    y0, y1 = rows[0], rows[-1] + 1
+    t = np.clip((np.arange(A.shape[0]) - y0) / max(y1 - y0, 1), 0, 1)
+    st = np.array(stops, np.float32); pos = np.linspace(0, 1, len(stops))
+    col = np.stack([np.interp(t, pos, st[:, c]) for c in range(3)], axis=1)
+    return np.repeat(col[:, None, :], A.shape[1], axis=1)
+
+
+def rich_sprite(A, style, k=1.0):
+    stops, gcol, gk, edge = STYLES[style]
+    if stops is None:
+        core = (255, 255, 255)
+        return glow_sprite_base(A, core=core, glow=gcol, k=k * gk)
+    G = np.clip(cv2.GaussianBlur(A, (0, 0), 6) * 0.9 * k * gk + cv2.GaussianBlur(A, (0, 0), 22) * 0.9 * k * gk
+                + cv2.GaussianBlur(A, (0, 0), 50) * 0.4 * k * gk, 0, 1)
+    E = np.clip(cv2.dilate(A, np.ones((5, 5), np.uint8)) - A, 0, 1) * edge     # thin dark rim for depth
+    fill = grad_fill(A, stops)
+    # subtle top highlight line (metal bevel)
+    hl = np.clip(A - np.roll(A, 3, axis=0), 0, 1)[..., None] * 60
+    a = np.clip(A + E * (1 - A) + G * (1 - A) * (1 - E), 0, 1)
+    rgb = fill * A[..., None] + hl + np.array([25, 18, 8], np.float32) * (E * (1 - A))[..., None] \
+        + np.array(gcol, np.float32) * (G * (1 - A) * (1 - E))[..., None]
+    rgb = np.clip(rgb / np.maximum(a, 1e-6)[..., None], 0, 255)
+    return np.concatenate([rgb, a[..., None]], axis=2)
+
+
 def glow_sprite(A, core=(255, 255, 255), glow=BLUE, k=1.0):
+    if GLOW_STYLE != "blue" and core == (255, 255, 255) and glow == BLUE:
+        return rich_sprite(A, GLOW_STYLE, k)
+    return glow_sprite_base(A, core, glow, k)
+
+
+def glow_sprite_base(A, core=(255, 255, 255), glow=BLUE, k=1.0):
     g1 = cv2.GaussianBlur(A, (0, 0), 5) * 1.0 * k
     g2 = cv2.GaussianBlur(A, (0, 0), 20) * 1.1 * k
     g3 = cv2.GaussianBlur(A, (0, 0), 55) * 0.55 * k
@@ -272,6 +318,8 @@ def person_mask(img):
 # ---------------- main ----------------
 def main(plan_path, out_path):
     P = json.load(open(plan_path))
+    global GLOW_STYLE
+    GLOW_STYLE = P.get("glow_style", "blue")
     g = P.get("grade", {})
     SUBY = P.get("sub_y", 1190)
 
