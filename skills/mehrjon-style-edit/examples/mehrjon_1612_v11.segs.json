@@ -1,0 +1,80 @@
+[
+ {
+  "id": "S1",
+  "src": "new.mov",
+  "in": 809.45,
+  "out": 812.85
+ },
+ {
+  "id": "S2",
+  "src": "/home/user/work/src5/ang.mov",
+  "in": 3.75,
+  "out": 7.9
+ },
+ {
+  "id": "S3",
+  "src": "/home/user/work/src5/ang.mov",
+  "in": 234.8,
+  "out": 238.6
+ },
+ {
+  "id": "S4",
+  "src": "/home/user/work/src5/ang.mov",
+  "in": 147.5,
+  "out": 152.45
+ },
+ {
+  "id": "S5a",
+  "src": "/home/user/work/src5/ang.mov",
+  "in": 153.3,
+  "out": 156.5
+ },
+ {
+  "id": "S5b",
+  "src": "/home/user/work/src5/ang.mov",
+  "in": 157.72,
+  "out": 158.8
+ },
+ {
+  "id": "S6a",
+  "src": "/home/user/work/src5/ang.mov",
+  "in": 158.95,
+  "out": 160.2
+ },
+ {
+  "id": "S6b",
+  "src": "/home/user/work/src5/ang.mov",
+  "in": 161.15,
+  "out": 172.95
+ },
+ {
+  "id": "S7",
+  "src": "/home/user/work/src5/ang.mov",
+  "in": 292.6,
+  "out": 297.3
+ },
+ {
+  "id": "F1",
+  "src": "/home/user/work/src3/end.mov",
+  "in": 0.45,
+  "out": 2.45
+ },
+ {
+  "id": "F2",
+  "src": "/home/user/work/src3/end.mov",
+  "in": 3.05,
+  "out": 4.5
+ },
+ {
+  "id": "F3",
+  "src": "/home/user/work/src3/end.mov",
+  "in": 5.05,
+  "out": 9.9
+ },
+ {
+  "id": "S9",
+  "src": "/home/user/work/src5/ang.mov",
+  "in": 128.15,
+  "out": 132.05
+ }
+]
