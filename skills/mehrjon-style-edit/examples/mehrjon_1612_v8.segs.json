@@ -1,0 +1,86 @@
+[
+ {
+  "id": "A1",
+  "src": "new.mov",
+  "in": 809.45,
+  "out": 812.85
+ },
+ {
+  "id": "X2a",
+  "src": "new.mov",
+  "in": 701.5,
+  "out": 705.45
+ },
+ {
+  "id": "X2b",
+  "src": "new.mov",
+  "in": 706.05,
+  "out": 706.74
+ },
+ {
+  "id": "A3",
+  "src": "new.mov",
+  "in": 817.7,
+  "out": 821.35
+ },
+ {
+  "id": "B1",
+  "src": "new.mov",
+  "in": 496.7,
+  "out": 498.4
+ },
+ {
+  "id": "B2",
+  "src": "new.mov",
+  "in": 499.64,
+  "out": 501.56
+ },
+ {
+  "id": "C",
+  "src": "new.mov",
+  "in": 829.45,
+  "out": 840.75
+ },
+ {
+  "id": "D1",
+  "src": "new.mov",
+  "in": 841.45,
+  "out": 842.31
+ },
+ {
+  "id": "D2",
+  "src": "new.mov",
+  "in": 842.84,
+  "out": 851.2
+ },
+ {
+  "id": "E",
+  "src": "new.mov",
+  "in": 851.6,
+  "out": 856.45
+ },
+ {
+  "id": "F1",
+  "src": "/home/user/work/src3/end.mov",
+  "in": 0.45,
+  "out": 2.45
+ },
+ {
+  "id": "F2",
+  "src": "/home/user/work/src3/end.mov",
+  "in": 3.05,
+  "out": 4.5
+ },
+ {
+  "id": "F3",
+  "src": "/home/user/work/src3/end.mov",
+  "in": 5.05,
+  "out": 9.9
+ },
+ {
+  "id": "F4",
+  "src": "/home/user/work/src3/end.mov",
+  "in": 10.85,
+  "out": 14.75
+ }
+]
