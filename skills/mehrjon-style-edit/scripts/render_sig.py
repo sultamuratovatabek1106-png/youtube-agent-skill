@@ -87,6 +87,29 @@ def sub_sprite(A):
     return out
 
 
+_ifc = {}
+def ifont(size, wght=600):
+    """Inter (SF-like) at display optical size"""
+    k = (size, wght)
+    if k not in _ifc:
+        f = ImageFont.truetype(os.path.join(FONTS, "Inter-VF.ttf"), size)
+        f.set_variation_by_axes([32, wght])
+        _ifc[k] = f
+    return _ifc[k]
+
+
+APPLE_GRAD = [(255, 255, 255), (250, 246, 238), (226, 209, 176), (201, 178, 136)]   # white -> champagne
+
+
+def apple_sprite(A, grad=True, sh=0.45):
+    """clean letters: optional champagne gradient, soft drop shadow, no glow"""
+    S = np.roll(cv2.GaussianBlur(A, (0, 0), 10), 6, axis=0) * sh
+    a = np.clip(A + S * (1 - A), 0, 1)
+    fill = grad_fill(A, APPLE_GRAD) if grad else np.full(A.shape + (3,), 255.0, np.float32)
+    rgb = fill * (A / np.maximum(a, 1e-6))[..., None]
+    return np.concatenate([rgb, a[..., None]], axis=2)
+
+
 def kup(t):
     """Karakalpak upper case: ı -> Í, i -> I"""
     return t.replace("ı", "Í").upper()
@@ -328,6 +351,32 @@ def main(plan_path, out_path):
     f_big = font("Anton-Regular.ttf", 92)
     subs = P["subs"]
     LUX = P.get("theme") == "lux"
+    APPLE = P.get("theme") == "apple"
+    if APPLE:
+        for s in subs:
+            runs = [(w["w"], ifont(P.get("sub_size", 54), 760 if w.get("big") else 560)) for w in s["words"]]
+            A = text_alpha(runs, pad=30)
+            if A.shape[1] > W * 0.9:
+                half = max(1, len(runs) // 2)
+                A = stack_lines([text_alpha(runs[:half], pad=30), text_alpha(runs[half:], pad=30)], lead=40)
+            s["_spr"] = apple_sprite(np.pad(A, 30), grad=False, sh=0.6)
+        for gl in P.get("glow", []):
+            sp = []
+            for L in gl["lines"]:
+                if L.get("font") == "anton":
+                    f = ifont(int(L["size"] * 0.92), 800)
+                    while f.getlength(L["text"]) > W * 0.88 and f.size > 40:
+                        f = ifont(f.size - 4, 800)
+                    A = np.pad(text_alpha([(L["text"], f)], pad=20), 50); sp.append(apple_sprite(A, True))
+                else:
+                    f = ifont(int(L["size"] * 0.95), 500)
+                    A = np.pad(text_alpha([(L["text"], f)], pad=20), 50); sp.append(apple_sprite(A, False, 0.55))
+            # stack positions
+            hs = [x.shape[0] - 100 for x in sp]; tot = sum(hs) + 6 * (len(hs) - 1)
+            y = gl.get("y", 0.56) * H - tot / 2; ys = []
+            for h in hs:
+                ys.append(y + h / 2); y += h + 6
+            gl["_lines"] = list(zip(sp, ys))
     if LUX:
         f_caps = font("Montserrat-VF.ttf", P.get("sub_size", 46), 600)
         f_ser = font("PlayfairDisplay-Italic-VF.ttf", int(P.get("sub_size", 46) * 1.75), 500)
@@ -349,7 +398,7 @@ def main(plan_path, out_path):
                 np.maximum(sub, a[:sub.shape[0], :sub.shape[1]], out=sub)
                 spans.append((x + 30, x + a.shape[1] - 30, t)); x += a.shape[1] - 60 + gap
             s["_A"] = A; s["_spans"] = spans; s["_cache"] = {}
-    for s in ([] if LUX else subs):
+    for s in ([] if (LUX or APPLE) else subs):
         runs = [(w["w"], f_big if w.get("big") else f_small) for w in s["words"]]
         A = text_alpha(runs, pad=30)
         if A.shape[1] > W * 0.9:                      # wrap into two lines
@@ -441,6 +490,12 @@ def main(plan_path, out_path):
     behind = P.get("behind", [])
     for b in behind:
         size = b.get("size", 360)
+        if APPLE:
+            f = ifont(size, 850)
+            while f.getlength(b["text"]) > W * b.get("maxw", 0.94) and f.size > 80:
+                f = ifont(f.size - 6, 850)
+            b["_spr"] = apple_sprite(np.pad(text_alpha([(b["text"], f)], pad=20), 60), True, 0.35)
+            continue
         fn = "PlayfairDisplay-Italic-VF.ttf" if P.get("theme") == "lux" else "Anton-Regular.ttf"
         f = font(fn, size, 500) if "Playfair" in fn else font(fn, size)
         while f.getlength(b["text"]) > W * b.get("maxw", 0.94) and size > 80:
@@ -470,8 +525,10 @@ def main(plan_path, out_path):
             for p in seg.get("punch", []):
                 if k / FPS >= p["t"]:
                     z = p["z"] + (k / FPS - p["t"]) * 0.02; ccy = p.get("cy", cy)
-            if tin == "hook" and k < 12:
+            if tin == "hook" and k < 12 and not APPLE:
                 z *= 1 + 0.30 * (1 - ease_out(k / 12))
+            elif tin == "hook" and APPLE and k < 24:
+                z *= 1 + 0.05 * (1 - ease_out(k / 24))
             elif tin in ("kick", "flash") and k < 6:
                 z *= 1 + 0.07 * (1 - ease_out(k / 6))
             dx = pan[0] + (pan[1] - pan[0]) * ease_io(rel)
@@ -483,9 +540,11 @@ def main(plan_path, out_path):
                 f = halftone(f, seg.get("ht", 0.55))
             if "xerox" in fx:
                 f = xerox(f)
-            f = f * VIG
+            f = f * (1 - (1 - VIG) * P.get("vignette", 1.0))
             if "tv" in fx:
                 f = tv(f)
+            if k == n - 1:
+                prev_tail_next = f.copy()
             # giant text behind the person
             for b in behind:
                 if b["t0"] <= t < b["t1"] + 0.25:
@@ -497,6 +556,9 @@ def main(plan_path, out_path):
                     paste(bg, b["_spr"], W / 2, b.get("y", 0.30) * H, sc, a_in * fade)
                     f = bg * (1 - m) + f * m
             # transitions
+            if tin == "dissolve" and k < 9 and prev_tail is not None:
+                a = ease_io((k + 1) / 10)
+                f = f * a + prev_tail * (1 - a)
             if tin == "flash" and k < 8:
                 a = [1, .85, .62, .42, .26, .14, .06, 0][k]
                 f = f + (255 - f) * a
@@ -538,6 +600,23 @@ def main(plan_path, out_path):
                     active_glow = i
             if active_rich is not None:
                 pass
+            elif active_glow is not None and APPLE:
+                gl = glows[active_glow]
+                fade = 1 - ease_io((t - gl["t1"]) / 0.3) if t > gl["t1"] else 1
+                dim = ease_out((t - gl["t0"]) / 0.3) * fade
+                if dim > 0.01 and not seg.get("talk"):
+                    bl = cv2.GaussianBlur(f, (0, 0), 9)
+                    f = f * (1 - 0.75 * dim) + bl * (0.75 * dim)
+                f = f * (1 - (0.12 if seg.get("talk") else 0.30) * dim)
+                for li, (spr, cy) in enumerate(gl["_lines"]):
+                    dt = t - gl["t0"] - 0.12 * li
+                    if dt <= 0:
+                        continue
+                    a = ease_out(dt / 0.45) * fade
+                    rise = 26 * (1 - ease_out(dt / 0.55))
+                    sc = 1.0 + 0.04 * (1 - ease_out(dt / 0.6)) + 0.008 * (t - gl["t0"])
+                    sp = spr if dt > 0.25 else cv2.GaussianBlur(spr, (0, 0), max(0.1, 6 * (1 - dt / 0.25)))
+                    paste(f, sp, W / 2, cy + rise, sc, a)
             elif active_glow is not None:
                 gl = glows[active_glow]
                 total = sum(len(L["text"]) for L in gl["lines"])
@@ -562,9 +641,13 @@ def main(plan_path, out_path):
                         break
                 for s in ([] if hide or LUX else subs):
                     if s["t0"] <= t < s["t1"]:
-                        a = ease_out((t - s["t0"]) / 0.07)
-                        sc = 1.0 + 0.06 * (1 - ease_back((t - s["t0"]) / 0.16, 1.3))
-                        paste(f, s["_spr"], W / 2, s.get("y", SUBY), sc, a)
+                        if APPLE:
+                            a = ease_out((t - s["t0"]) / 0.18)
+                            paste(f, s["_spr"], W / 2, s.get("y", SUBY) + 10 * (1 - ease_out((t - s["t0"]) / 0.25)), 1.0, a)
+                        else:
+                            a = ease_out((t - s["t0"]) / 0.07)
+                            sc = 1.0 + 0.06 * (1 - ease_back((t - s["t0"]) / 0.16, 1.3))
+                            paste(f, s["_spr"], W / 2, s.get("y", SUBY), sc, a)
                         break
             fo = P.get("fade_out", 0)
             if fo and si == len(segs) - 1 and k >= n - fo:
@@ -573,6 +656,7 @@ def main(plan_path, out_path):
             gn = cv2.resize(GRAIN[(K + k) % 6], (W, H), interpolation=cv2.INTER_LINEAR)
             f = f + gn[..., None] * P.get("grain", 5.0)
             enc.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
+        prev_tail = prev_tail_next if n > 0 else prev_tail
         K += n
         print(f"seg {si} {os.path.basename(seg['src'])} {seg['in']:.2f} n={n} -> {K / FPS:.2f}", flush=True)
 
