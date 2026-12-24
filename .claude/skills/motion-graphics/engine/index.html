@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Title;font-weight:100 900;src:url(fonts/Anton.ttf)}
+@font-face{font-family:UI;font-weight:600;src:url(fonts/InterDisplay-SemiBold.otf)}
+@font-face{font-family:UI;font-weight:800;src:url(fonts/InterDisplay-ExtraBold.otf)}
+:root{--hi1:#f8e29a;--hi2:#e0aa45;--hi3:#c57f22;--key:#f7cb6b;--plaque:#b30c1b;--rim:#f7cb6b;--tint:16,13,10;--bg:radial-gradient(90% 60% at 50% 40%,#2b2a28,#0d0c0b)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;overflow:hidden;background:#0b0a09;font-family:UI;font-weight:600;color:#fff;letter-spacing:-.025em}
+.a{position:absolute;left:0;top:0}.f{position:absolute;inset:0;overflow:hidden}canvas{display:block}
+.c{position:absolute;left:0;top:0;width:0;height:0}.c>*{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.w{display:inline-block;white-space:pre}.bg{background:var(--bg)}
+/* стекло: размытый фон, тонкий яркий край, бегущий блик (--a крутит движок) */
+.g{background:linear-gradient(140deg,rgba(255,255,255,.20),rgba(255,235,200,.06) 45%,rgba(255,255,255,.12));backdrop-filter:blur(18px) saturate(1.25) brightness(.92);box-shadow:inset 0 2px 2px rgba(255,255,255,.42),inset 0 -2px 3px rgba(255,255,255,.14),0 34px 70px rgba(0,0,0,.5)}
+.g::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:3px;background:conic-gradient(from var(--a,0deg),rgba(255,255,255,.15),#fff 40deg,rgba(255,255,255,.12) 95deg,rgba(255,255,255,.2) 180deg,var(--rim) 225deg,rgba(255,255,255,.12) 285deg,rgba(255,255,255,.15));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.title{font-family:Title,UI;font-weight:800;letter-spacing:.004em;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.title .w{background:linear-gradient(180deg,#fff 34%,#c3c7ce 92%);-webkit-background-clip:text;color:transparent;padding:.34em .012em .14em;margin:0 -.012em}
+.title.hi .w{background:linear-gradient(180deg,var(--hi1) 30%,var(--hi2) 62%,var(--hi3) 92%);-webkit-background-clip:text}
+.pq{position:absolute;left:-46px;right:-46px;top:.13em;bottom:-.13em;background:var(--plaque)}
+.ct{position:absolute;top:.3em;width:14px;height:.98em;background:var(--key);border-radius:3px}
+.icon{border-radius:26%;background:linear-gradient(160deg,var(--hi1),var(--hi3));color:#fff}
+</style></head><body>
+<div id=cam class=f><canvas id=bgc width=1080 height=1920 class=a></canvas><div id=shade class=f></div><div id=back class=f></div><canvas id=cut width=1080 height=1920 class=a></canvas></div>
+<div id=stages class=f></div><div id=leak class=f style="mix-blend-mode:screen"></div><div id=P class="a g"></div><div id=caps class=f></div><div id=top class=f></div>
+<script src=mg.js></script><script src=scenes.js></script><script>MG.boot()</script></body></html>

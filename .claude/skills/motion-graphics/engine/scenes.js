@@ -1,0 +1,23 @@
+/* ДЕМО: все приёмы за 14 секунд, без съёмки. Скопируйте проект (scripts/new.sh) и замените этот файл. */
+MG.config({dur:14,fps:30});
+document.getElementById('bgc').style.background='radial-gradient(90% 60% at 50% 40%,#3a3834,#0d0c0b)';
+MG.cam([[0,1],[1.6,1.05],[5.6,1],[7.2,1.06]]);
+const USER='<svg viewBox="0 0 48 48"><circle cx=24 cy=16 r=9 fill="currentColor"/><path d="M6 44c0-11 8-16 18-16s18 5 18 16z" fill="currentColor"/></svg>';
+const PLAY='<svg viewBox="0 0 48 48"><path d="M15 8 40 24 15 40z" fill="currentColor"/></svg>';
+MG.title(.1,1.7,'MOTION',{at:.2});
+MG.captions([[1.65,[[.25,'bir'],[.6,'eki',1],[.95,'úsh']]],[3.3,[[1.8,'karta'],[2.2,'arqada',1]]],[7.0,[[5.75,'sóz'],[6.1,'basıladı',1]]],[10.8,[[9.4,'tayın',1]],{y:1512,size:90}]]);
+MG.card(1.6,3.4,null,{fill:'linear-gradient(135deg,#5b6b78,#c9b48c)',dim:2.1});
+MG.title(2.05,3.4,'100+',{fx:'hot',hi:1,at:2.1});MG.negative(2.1333);MG.dots(2.12);
+MG.panel([[0,540,1345,860,250,70],[2.4,540,1345,640,190,95],[5.6,540,1375,820,130,65]],[[.7,3.35],[5.7,7.15]]);
+MG.inPanel(.75,2.4,860,250,`<div style="display:flex;gap:26px;height:250px;align-items:center;justify-content:center">${[0,1,2,3,4].map(()=>`<div class="icon q" style="width:124px;height:124px;border-radius:50%;padding:24px">${USER}</div>`).join('')}</div>`,(t,e)=>e.querySelectorAll('.q').forEach((q,i)=>S(q,{y:(1-sp(t-.85-i*.085,15,.48))*-150,s:mix(.3,1,sp(t-.85-i*.085,15,.48)),o:r(t,.85+i*.085,.9+i*.085)})));
+MG.inPanel(2.45,3.3,640,190,'<div style="text-align:center;font-size:92px;font-weight:800;line-height:190px">+48 %</div>');
+MG.inPanel(5.8,7.1,820,130,'<div style="position:absolute;left:30px;top:40px;width:760px;height:50px;border-radius:25px;background:rgba(255,255,255,.16)"></div><div class=b style="position:absolute;left:30px;top:40px;height:50px;border-radius:25px;background:linear-gradient(90deg,var(--hi3),var(--hi1));box-shadow:0 0 34px var(--hi2)"></div>',(t,e)=>e.querySelector('.b').style.width=mix(50,760,es(r(t,5.95,6.9)))+'px');
+MG.wheel(3.3,5.6,t=>2016+6*es(r(t,3.35,3.95))+sp(t-4.4,16,.6)+sp(t-4.9,16,.6),{});
+MG.title(5.55,7.2,'NEW NAME',{fx:'type',at:5.65});
+MG.title(7.2,8.4,'BIG IDEA',{fx:'plaque',at:7.26,late:[4,7.6]});
+MG.title(7.75,8.4,'WOW',{fx:'bounce',at:7.8,y:1400,hi:1,on:'top'});
+let F;MG.scene(8.35,11.1,'',t=>F(t),{out:0});F=MG.folder(MG.L.at(-1).e,8.45,9.3,PLAY);
+MG.title(8.45,11.1,'START',{at:8.6,on:MG.L.at(-1).e,y:320});
+MG.cursor([[9.75,10.3,10.9,540,1000]]);
+MG.fan(11,14,['linear-gradient(160deg,#d9dde2,#6b7480)','linear-gradient(160deg,#f2a65a,#7a2e1d)','linear-gradient(160deg,#3a3f4a,#0e1014)'],{fan:11.8,out:12.7});
+MG.leaks([1.7,3.4,5.65,8.4,11.05]);
