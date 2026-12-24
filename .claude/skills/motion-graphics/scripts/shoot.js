@@ -10,7 +10,7 @@ const MIME={html:'text/html',js:'text/javascript',css:'text/css',webp:'image/web
  const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
  p.on('pageerror',e=>{bad=1;console.log('ОШИБКА',e.message)});p.on('response',r=>{if(r.status()>=400&&!r.url().endsWith('favicon.ico')){bad=1;console.log('НЕТ ФАЙЛА',r.url().split('/').slice(3).join('/'))}});
  await p.goto(`http://127.0.0.1:${srv.address().port}/index.html`);
- await p.waitForFunction(()=>MG.ready,null,{timeout:60000});await p.evaluate(()=>Promise.all([document.fonts.load('10px Title'),document.fonts.load('600 10px UI'),document.fonts.load('800 10px UI')]));
+ await p.waitForFunction(()=>MG.ready,null,{timeout:60000});await p.evaluate(()=>Promise.all([document.fonts.load('10px Title'),document.fonts.load('700 10px Hand'),document.fonts.load('800 10px Wide'),document.fonts.load('600 10px UI'),document.fonts.load('800 10px UI')]));
  const c=await p.context().newCDPSession(p);
  const shot=async(t,out)=>{await p.evaluate(async t=>{await need(t);render(t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))},t);const s=await c.send('Page.captureScreenshot',{format:'jpeg',quality:96,optimizeForSpeed:true});fs.writeFileSync(out+'.tmp',Buffer.from(s.data,'base64'));fs.renameSync(out+'.tmp',out)};
  try{

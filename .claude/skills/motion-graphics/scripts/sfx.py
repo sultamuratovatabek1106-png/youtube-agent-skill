@@ -36,11 +36,19 @@ def glitch(n=6,f=5800):
     for k in range(n):t=T(.024);y=np.sign(np.sin(2*np.pi*f*(1 if k%3 else .5)*t))*.35+np.sin(2*np.pi*f*2.35*t)*.5;i=int(k*.045*R);x[i:i+len(y)]+=y*np.hanning(len(y))*(1-k/n*.6)
     return nm(x)
 def dots(d=.7):t=T(d);g=np.sin(2*np.pi*34*t)>.2;return nm(hp(nz(d),3500)*lfilter([.02],[1,-.98],g.astype(float))*np.sin(np.pi*t/d)**1.4)
+def pop(f=620):t=T(.11);return nm(np.sin(2*np.pi*np.cumsum(f*(.55+1.5*np.minimum(1,t/.05)))/R)*np.exp(-t*42)*np.minimum(1,t/.002))
+def click():t=T(.09);return nm(bp(nz(.09),1500,8000)*(np.exp(-t*420)+.55*np.exp(-np.abs(t-.045)*520))+.5*np.sin(2*np.pi*310*t)*np.exp(-t*130))
+def bell(f=1318):
+    x=np.zeros(int(R*1.1))
+    for k,m in enumerate((1,1.335)):t=T(1.1-k*.11);x[int(k*.11*R):][:len(t)]+=sum(a*np.sin(2*np.pi*f*m*h*t)*np.exp(-t*d) for h,a,d in((1,1,6),(2.76,.3,11),(5.4,.12,20)))*np.minimum(1,t/.003)
+    return nm(x)
+def scroll(f=1600):t=T(.035);return nm(np.sin(2*np.pi*f*t)*np.exp(-t*190)+.5*bp(nz(.035),2500,9000)*np.exp(-t*300))
 # вид: (звук, базовая громкость, посыл в «комнату», сдвиг начала)
 KIND={'chirp':(lambda c:chirp(c.get('f',2000)),.22,.12,0),'tick':(lambda c:tick(c.get('f',5200)),.12,0,0),'key':(lambda c:key(c.get('n',0)),.17,0,0),
  'ripple':(lambda c:ripple(c.get('n',4)),.11,.35,0),'boom':(lambda c:boom(),.48,.1,0),'whoosh':(lambda c:whoosh(),.14,.2,-.12),
  'riser':(lambda c:riser(),.10,.05,-.465),   # кончается за 45 мс до удара: эта тишина и делает удар сильным
- 'shimmer':(lambda c:shim(c.get('f',2100)),.05,.6,0),'glitch':(lambda c:glitch(),.05,.3,0),'dots':(lambda c:dots(),.05,0,0)}
+ 'shimmer':(lambda c:shim(c.get('f',2100)),.05,.6,0),'glitch':(lambda c:glitch(),.05,.3,0),'dots':(lambda c:dots(),.05,0,0),
+ 'pop':(lambda c:pop(c.get('f',620)),.17,.08,0),'click':(lambda c:click(),.13,.04,0),'bell':(lambda c:bell(c.get('f',1318)),.06,.5,0),'scroll':(lambda c:scroll(c.get('f',1600)),.05,0,0)}
 for c in J['cues']:
     if c['k'] not in KIND:sys.exit(f"неизвестный звук: {c['k']}; есть: {', '.join(KIND)}")
     f,g,w,dt=KIND[c['k']];add(f(c),c['t']+dt,g*c.get('g',1)*rng.uniform(.9,1.05),c.get('p',0),w)
