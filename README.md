@@ -62,6 +62,7 @@ because you have to say the words out loud.
 | `/yt-seo` | The description, the tags that are worth having, and the three queries this should win. |
 | `/yt-chapters` | Chapters from a transcript, validated against YouTube's own rules so they render. |
 | `/yt-audit` | The whole channel, ending in ONE fix rather than twenty. |
+| `/reels-montage` | A finished talking-head video into a Reel: pauses cut, loudness, music, word-synced subtitles in any language from your text, stock B-roll, a cover. Needs ffmpeg, numpy, Pillow. |
 
 ## The six tools
 
