@@ -107,3 +107,8 @@ writes the line without it.
 ## Licence
 
 MIT. Use it, change it, ship it.
+
+## This fork: two channels
+
+Ten of the skills are switched on in `.claude/skills/yt-*`, adapted for the channels in `channels/`
+(Milo Wonders and UNSAID). The originals in `skills/` are untouched; `yt-edit` is not switched on.
