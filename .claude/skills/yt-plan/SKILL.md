@@ -38,6 +38,7 @@ this week is a normal one.
 | Milo Wonders | 1 a day, 7 a week | 1 a week |
 | UNSAID | 1 a day, 7 a week | none |
 
+- **UNSAID is the main channel.** Plan it first. When time is short, Milo gives way.
 - One Short per channel per day, scheduled in Studio ahead of time. Never a batch in one day.
 - **Milo Shorts**: two or three from this week's long video, the rest from older long videos that
   still have unused moments. Say how many unused moments are left; when they run low, warn a week
@@ -50,7 +51,7 @@ this week is a normal one.
 
 A table: day, format, working title, the one sentence it promises, and what already exists for it.
 Then the honest line at the bottom: what is not made yet, and what to drop first if the week goes
-wrong (the long video slips before the daily Shorts do).
+wrong (the Milo long video first, then Milo Shorts, UNSAID last).
 
 ## The gate
 
