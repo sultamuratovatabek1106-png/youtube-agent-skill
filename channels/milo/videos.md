@@ -22,3 +22,5 @@
 | 22.11.2026 | How many times will you see Mom again? | How Many Times |
 | 22.11.2026 | What if you could never lie again? | Never Lie Again |
 | 06.12.2026 | The internet went down. He didn't know his mom's number. | Internet 72 Hours |
+| 26.12.2026 | He said "I'm fine" 1,000 times. | отдельный Short, новый стиль |
+| 27.12.2026 | He had one rewind left. | отдельный Short, новый стиль |

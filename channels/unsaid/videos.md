@@ -19,3 +19,6 @@
 | 07.12.2026 | Where did your year go? | «Just one more video» |
 | 07.12.2026 | He never said come home. He left the light on. | свет в окне, NIGHT 3,650 |
 | 08.12.2026 | The heaviest word to carry | камень SORRY |
+| 25.12.2026 | They lived 20 steps apart. | двое в телефонах, окна напротив друг друга |
+| 26.12.2026 | They both said "safe trip." | вокзал, поезд уходит |
+| 27.12.2026 | One day he put you down. | отец поднимал сына к звезде, сын поднимает отца |

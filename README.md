@@ -1,5 +1,7 @@
 # The YouTube agent skill
 
+> **Атабек, начни здесь:** открой новый чат с этим репозиторием и напиши `/youtube`. Одна команда на оба канала.
+
 Eleven Claude skills that run a YouTube channel. Free, MIT, no signup, no API key, nothing to
 connect.
 
